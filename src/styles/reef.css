@@ -518,42 +518,12 @@ footer[id] {
   }
 }
 
-.jm-about-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--jm-space-5);
-  align-items: start;
-}
-
-@media (min-width: 900px) {
-  .jm-about-grid {
-    grid-template-columns: 1.25fr 1fr;
-    gap: var(--jm-space-6);
-  }
-}
-
 .jm-lead-copy {
   margin: 0;
   font-size: 1.03rem;
   line-height: 1.7;
   color: var(--jm-colour-text);
   max-width: 60ch;
-}
-
-.jm-principles-list {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: var(--jm-space-3);
-  font-size: var(--jm-font-size-sm);
-  line-height: 1.55;
-  color: var(--jm-colour-text-secondary);
-}
-
-.jm-principles-list strong {
-  color: var(--jm-colour-text);
-  font-weight: var(--jm-font-weight-semibold);
 }
 
 /* Stage Filter Bar */

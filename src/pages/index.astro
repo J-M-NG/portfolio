@@ -178,11 +178,14 @@ const clientPayload = {
         </div>
       </section>
 
-      <!-- About & Product Principles -->
+      <!-- About -->
       <section id="about" class="jm-chapter jm-container jm-container--wide">
-        <div class="jm-about-grid">
-          <div class="jm-stack">
+        <div class="jm-section-grid">
+          <div class="jm-section-grid__intro jm-stack jm-stack--tight">
             <h2 class="jm-chapter__title">About</h2>
+          </div>
+
+          <div class="jm-section-grid__body jm-stack">
             <p class="jm-lead-copy">{profile.bio}</p>
             <dl class="jm-summary-list jm-summary-list--no-actions">
               <div class="jm-summary-list__row">
@@ -195,25 +198,6 @@ const clientPayload = {
               </div>
             </dl>
           </div>
-
-          <aside class="jm-panel" aria-label="How I approach product">
-            <div class="jm-panel__header">
-              <h3 class="jm-panel__title">How I approach product</h3>
-            </div>
-            <div class="jm-panel__body">
-              <ul class="jm-principles-list">
-                <li>
-                  <strong>Frame the trade-off early.</strong> Separate what is being measured from how it is scored before writing code or specs.
-                </li>
-                <li>
-                  <strong>Keep systems legible.</strong> Prefer plain HTML, deterministic logs, and small surfaces over heavy abstractions.
-                </li>
-                <li>
-                  <strong>Test against real behaviour.</strong> Run real end-to-end sessions and automated checks rather than trusting happy-path unit tests.
-                </li>
-              </ul>
-            </div>
-          </aside>
         </div>
       </section>
 
