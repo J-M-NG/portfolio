@@ -1,14 +1,11 @@
 /* ============================================================================
-   Project Reef — Layout & Living Pixel Coral Reef Styles
+   Project Reef: Layout & Living Pixel Coral Reef Styles
    Loaded after J-M-NG/ui-kit (ui-kit.css). Uses semantic --jm-* tokens
-   natively without overriding ui-kit's blue/slate palette.
+   natively without overriding ui-kit's palette or typography.
    ============================================================================ */
 
 :root,
 :root[data-theme="light"] {
-  --jm-font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --jm-font-family-heading: "Newsreader", Georgia, "Iowan Old Style", serif;
-  --jm-font-family-mono: var(--jm-font-family);
   --sea-top: #5ec1da;
   --sea-deep: #1b5b84;
   --bio-glow: rgba(94, 242, 214, 0);

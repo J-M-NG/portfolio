@@ -18,7 +18,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   : `${import.meta.env.BASE_URL}/`;
 ---
 
-<BaseLayout title={`${note.data.title} — ${profile.name}`}>
+<BaseLayout title={`${note.data.title} | ${profile.name}`}>
   <div class="jm-page">
     <header class="jm-header">
       <div class="jm-header__inner">
@@ -34,7 +34,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     <main id="main" class="jm-container jm-stack jm-stack--loose" style="padding-top: var(--jm-space-6); padding-bottom: var(--jm-space-7);">
       <article class="jm-stack">
         <div>
-          <a href={baseUrl} class="jm-button jm-button--secondary jm-button--small">
+          <a href={baseUrl} class="jm-button jm-button--secondary">
             ← Return to reef index
           </a>
         </div>
