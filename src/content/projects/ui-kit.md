@@ -6,6 +6,9 @@ posX: 25
 posY: 74
 plantedDate: "11 November 2026"
 summary: "One plain CSS file I wrote so my Python and static tools look decent without pulling in React."
+decisions:
+  - "Targeted native semantic HTML elements (<details>, <dialog>, <dl>) so almost all components work with zero JavaScript."
+  - "Built a single standalone stylesheet with semantic --jm-* tokens instead of a JS framework or utility-class build pipeline."
 takeaways:
   - "Running a script to check all 186 colour pairs in light and dark mode caught contrast bugs I missed by eye."
   - "Using plain HTML elements (<details>, <dialog>, <dl>) meant I barely needed any JavaScript."

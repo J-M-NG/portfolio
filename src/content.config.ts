@@ -12,6 +12,7 @@ const projects = defineCollection({
     posY: z.number().min(55).max(95),
     plantedDate: z.string(),
     summary: z.string(),
+    decisions: z.array(z.string()).optional().default([]),
     takeaways: z.array(z.string()).optional().default([]),
     tools: z.array(z.string()).optional().default([]),
     githubRepo: z.string().nullable().optional(),

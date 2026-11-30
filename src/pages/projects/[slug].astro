@@ -1,0 +1,260 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import profile from '../../data/profile.json';
+import githubMetaFile from '../../data/github-meta.json';
+import { STAGES, getCoralSpritePath, getStageMeta } from '../../lib/reef';
+
+export async function getStaticPaths() {
+  const stageOrder: Record<string, number> = { reef: 0, branch: 1, bud: 2, polyp: 3 };
+  const allProjects = (await getCollection('projects')).sort(
+    (a, b) => stageOrder[a.data.stage] - stageOrder[b.data.stage]
+  );
+
+  return allProjects.map((entry, idx) => ({
+    params: { slug: entry.id.replace(/\.md$/, '') },
+    props: {
+      entry,
+      prevProject: idx > 0 ? allProjects[idx - 1] : null,
+      nextProject: idx < allProjects.length - 1 ? allProjects[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, prevProject, nextProject } = Astro.props;
+const { Content } = await render(entry);
+const notes = await getCollection('notes');
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const data = entry.data;
+const stageMeta = getStageMeta(data.stage);
+const spriteSrc = getCoralSpritePath(data.stage, data.species, data.spriteVariant, baseUrl);
+
+const stageIds = ['polyp', 'bud', 'branch', 'reef'];
+const activeStageIdx = stageIds.indexOf(data.stage);
+
+const repoCache = (githubMetaFile.repos || {}) as Record<
+  string,
+  { primaryLang: string; lastPush: string; commits: string; stars: string; htmlUrl?: string }
+>;
+const ghMeta = data.githubRepo ? repoCache[data.githubRepo] ?? null : null;
+const repoUrl = data.githubRepo ? ghMeta?.htmlUrl || `https://github.com/${data.githubRepo}` : null;
+
+const linkedNote = data.relatedNote
+  ? notes.find((n) => n.id.replace(/\.md$/, '') === data.relatedNote) ?? null
+  : null;
+
+const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
+---
+
+<BaseLayout
+  title={`${data.title} | ${profile.name}`}
+  description={data.summary}
+>
+  <div class="jm-page">
+    <SiteHeader name={profile.name} baseUrl={baseUrl} currentPath="project" />
+
+    <main id="main" class="jm-container jm-case-study jm-stack jm-stack--loose">
+      <nav class="jm-breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={baseUrl}>Reef</a></li>
+          <li><a href={`${baseUrl}#projects`}>Projects</a></li>
+          <li aria-current="page">{data.title}</li>
+        </ol>
+      </nav>
+
+      <header class="jm-case-study__header jm-stack">
+        <div class="jm-detail-hero">
+          <div class="jm-detail-sprite-box">
+            <img
+              src={spriteSrc}
+              alt={`${data.title} coral sprite`}
+              class="jm-pixel-sprite"
+              style="max-height: 68px; max-width: 68px; width: auto; height: auto;"
+            />
+          </div>
+          <div class="jm-stack jm-stack--tight">
+            <div class="jm-cluster">
+              <span class={`jm-tag ${stageMeta.tagClass}`}>{stageMeta.label}</span>
+              <span class="jm-secondary-text" style="font-size: var(--jm-font-size-xs); text-transform: capitalize;">
+                {data.species} coral
+              </span>
+              <span class="jm-secondary-text jm-num" style="font-size: var(--jm-font-size-xs);">
+                Started {data.plantedDate}
+              </span>
+            </div>
+            <h1 class="jm-case-study__title">{data.title}</h1>
+            <p class="jm-case-study__summary">{data.summary}</p>
+          </div>
+        </div>
+
+        {(data.demoUrl || repoUrl) && (
+          <div class="jm-cluster">
+            {data.demoUrl && (
+              <a href={data.demoUrl} target="_blank" rel="noopener noreferrer" class="jm-button">
+                Open live site ↗
+              </a>
+            )}
+            {repoUrl && (
+              <a
+                href={repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={data.demoUrl ? 'jm-button jm-button--secondary' : 'jm-button'}
+              >
+                Open GitHub repository ↗
+              </a>
+            )}
+          </div>
+        )}
+      </header>
+
+      <section aria-label="Growth stage progress" class="jm-stack jm-stack--tight">
+        <div class="jm-stage-grid">
+          {STAGES.map((st, i) => (
+            <div class={`jm-stage-step ${i <= activeStageIdx ? 'is-active' : ''}`}>
+              <span class="jm-stage-step__name">{st.label}</span>
+              <span class="jm-stage-step__desc">{st.desc}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Project overview">
+        <dl class="jm-summary-list jm-summary-list--no-actions">
+          <div class="jm-summary-list__row">
+            <dt>Status</dt>
+            <dd>{stageMeta.label} ({stageMeta.desc})</dd>
+          </div>
+          <div class="jm-summary-list__row">
+            <dt>Started</dt>
+            <dd class="jm-num">{data.plantedDate}</dd>
+          </div>
+          {data.tools.length > 0 && (
+            <div class="jm-summary-list__row">
+              <dt>Stack</dt>
+              <dd>{data.tools.join(', ')}</dd>
+            </div>
+          )}
+          <div class="jm-summary-list__row">
+            <dt>Visibility</dt>
+            <dd>{data.githubRepo ? `Public (${data.githubRepo})` : 'Private repository'}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="jm-stack jm-stack--tight" aria-label="Context and build notes">
+        <h2>Context</h2>
+        <div class="jm-prose">
+          <Content />
+        </div>
+      </section>
+
+      {data.screenshotImage && (
+        <figure class="jm-stack jm-stack--tight" style="margin: 0;">
+          <img
+            src={`${baseUrl}${data.screenshotImage.replace(/^\//, '')}`}
+            alt={data.screenshotCaption || `${data.title} screenshot`}
+            style="width: 100%; border-radius: var(--jm-radius-sm); border: var(--jm-border-width) solid var(--jm-colour-border);"
+          />
+          {data.screenshotCaption && (
+            <figcaption class="jm-secondary-text" style="font-size: var(--jm-font-size-xs);">
+              {data.screenshotCaption}
+            </figcaption>
+          )}
+        </figure>
+      )}
+
+      {data.decisions && data.decisions.length > 0 && (
+        <section class="jm-stack jm-stack--tight" aria-label="Key product trade-offs">
+          <h2>Key trade-offs</h2>
+          <ul class="jm-takeaways">
+            {data.decisions.map((decision) => (
+              <li>{decision}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.takeaways && data.takeaways.length > 0 && (
+        <section class="jm-stack jm-stack--tight" aria-label="Lessons learned">
+          <h2>Lessons</h2>
+          <ul class="jm-takeaways">
+            {data.takeaways.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {ghMeta && (
+        <section class="jm-stack jm-stack--tight" aria-label="Repository telemetry">
+          <h2>Repository telemetry</h2>
+          <dl class="jm-figures">
+            <div>
+              <dt>Primary language</dt>
+              <dd>{ghMeta.primaryLang}</dd>
+            </div>
+            <div>
+              <dt>Commits</dt>
+              <dd class="jm-num">{ghMeta.commits}</dd>
+            </div>
+            <div>
+              <dt>Stars</dt>
+              <dd class="jm-num">{ghMeta.stars}</dd>
+            </div>
+            <div>
+              <dt>Last updated</dt>
+              <dd class="jm-num">{ghMeta.lastPush}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
+      {linkedNote && (
+        <div class="jm-related-note">
+          <span>
+            <strong>Related learning:</strong> {linkedNote.data.title}
+          </span>
+          <a href={`${baseUrl}notes/${linkedNote.id.replace(/\.md$/, '')}/`} class="jm-back-link">
+            Read note →
+          </a>
+        </div>
+      )}
+
+      <nav class="jm-case-study__pager" aria-label="Adjacent projects">
+        <div>
+          {prevProject ? (
+            <a href={`${baseUrl}projects/${prevProject.id.replace(/\.md$/, '')}/`} class="jm-back-link">
+              ← {prevProject.data.title}
+            </a>
+          ) : (
+            <a href={`${baseUrl}#reef`} class="jm-back-link">
+              ← Back to reef
+            </a>
+          )}
+        </div>
+        <div>
+          {nextProject && (
+            <a href={`${baseUrl}projects/${nextProject.id.replace(/\.md$/, '')}/`} class="jm-back-link">
+              {nextProject.data.title} →
+            </a>
+          )}
+        </div>
+      </nav>
+    </main>
+
+    <SiteFooter
+      name={profile.name}
+      email={profile.email}
+      githubUrl={profile.githubUrl}
+      linkedinUrl={profile.linkedinUrl}
+      syncedAt={syncedAt}
+    />
+  </div>
+</BaseLayout>

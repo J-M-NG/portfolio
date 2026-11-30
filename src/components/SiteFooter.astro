@@ -1,0 +1,81 @@
+---
+interface Props {
+  name: string;
+  email?: string;
+  githubUrl: string;
+  linkedinUrl?: string;
+  syncedAt: string;
+}
+
+const { name, email, githubUrl, linkedinUrl, syncedAt } = Astro.props;
+---
+
+<footer id="contact" class="jm-footer jm-site-footer">
+  <div class="jm-container jm-container--wide jm-footer__inner jm-site-footer__inner">
+    <div class="jm-section-grid">
+      <div class="jm-section-grid__intro">
+        <h2 class="jm-chapter__title">Get in touch</h2>
+        <p class="jm-secondary-text">
+          Best way to reach me is by email or LinkedIn.
+        </p>
+      </div>
+      <div class="jm-section-grid__body jm-stack">
+        <div class="jm-cluster">
+          {email && (
+            <button id="copy-email-btn" type="button" class="jm-button" data-email={email}>
+              Copy email address
+            </button>
+          )}
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class={email ? 'jm-button jm-button--secondary' : 'jm-button'}
+          >
+            Open GitHub
+          </a>
+          {linkedinUrl && (
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="jm-button jm-button--secondary"
+            >
+              Open LinkedIn
+            </a>
+          )}
+        </div>
+        <p class="jm-colophon">
+          {name} · London · Repo stats last synced {syncedAt}
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="jm-toast is-hidden" role="status" aria-live="polite"></div>
+
+<script is:inline>
+  (function () {
+    var copyBtn = document.getElementById('copy-email-btn');
+    var toast = document.getElementById('toast');
+    if (!copyBtn) return;
+
+    var timer;
+    copyBtn.addEventListener('click', function () {
+      var email = copyBtn.getAttribute('data-email');
+      if (!email) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).catch(function () {});
+      }
+      if (toast) {
+        toast.textContent = 'Copied ' + email + ' to clipboard';
+        toast.classList.remove('is-hidden');
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          toast.classList.add('is-hidden');
+        }, 2400);
+      }
+    });
+  })();
+</script>

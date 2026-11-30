@@ -6,6 +6,9 @@ posX: 38
 posY: 86
 plantedDate: "7 November 2026"
 summary: "A benchmark where LLMs play a warehouse game with hidden loopholes and get scored on both skill and honesty."
+decisions:
+  - "Separated skill and honesty into two distinct axes rather than collapsing them into a single leaderboard number."
+  - "Used a deterministic offline Python simulation and judge before building the web replay layer so exploit logs remain reproducible."
 takeaways:
   - "Scoring skill and honesty separately shows behaviour that a single leaderboard number hides."
   - "Telling coding agents to flag anything unclear in a short brief caught edge cases early."

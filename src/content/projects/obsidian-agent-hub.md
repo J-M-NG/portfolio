@@ -6,6 +6,9 @@ posX: 17
 posY: 85
 plantedDate: "7 November 2026"
 summary: "A private Obsidian vault shared across my repos so new AI sessions don't start from scratch."
+decisions:
+  - "Enforced two-tier lazy loading (README plus the top 35 lines of log.md) instead of indexing the whole vault into every session prompt."
+  - "Kept logs and decisions append-only rather than rewriting history so context stays auditable across tools."
 takeaways:
   - "Loading only the project README and the top 35 lines of log.md at startup keeps context small without losing track of recent work."
   - "Keeping one shared lessons file across projects stops me hitting the same bugs twice."

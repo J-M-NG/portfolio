@@ -6,7 +6,10 @@ spriteVariant: "default"
 posX: 54
 posY: 77
 plantedDate: "26 November 2026"
-summary: "This site: a pixel-art coral reef on the left and a plain list of my side projects on the right."
+summary: "This site: a pixel-art coral reef at the top and a plain dossier of my side projects, work, and learnings below."
+decisions:
+  - "Kept growth stages manually curated in Markdown frontmatter while automating only public GitHub repo metrics on a weekly schedule."
+  - "Centred the coral reef as an interactive hero stage with hover preview cards and dedicated case study pages instead of a split-screen sidebar."
 takeaways:
   - "A coral reef suited ui-kit's blues better than the forest theme I started with."
   - "Dropping glassmorphism, callout banners, and card shadows made the right side much easier to read."

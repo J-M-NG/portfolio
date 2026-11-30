@@ -1,14 +1,25 @@
 ---
-import { getCoralSpritePath, getStageMeta, type CoralStage, type CoralSpecies, type SpriteVariant } from '../lib/reef';
+import {
+  getCoralSpritePath,
+  getStageMeta,
+  STAGES,
+  type CoralStage,
+  type CoralSpecies,
+  type SpriteVariant,
+} from '../lib/reef';
 
 export interface ReefProjectItem {
   slug: string;
   title: string;
   stage: CoralStage;
+  stageLabel: string;
   species: CoralSpecies;
   spriteVariant: SpriteVariant;
   posX: number;
   posY: number;
+  summary: string;
+  tools: string[];
+  plantedDate: string;
 }
 
 interface Props {
@@ -33,165 +44,215 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
 }
 ---
 
-<aside id="reef-pane" class="jm-reef" aria-label="Interactive project coral reef">
-  <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (Day & Night cross-fade) -->
-  <img
-    src={`${prefix}sprites/bg-reef-day.jpg`}
-    alt=""
-    class="jm-reef__bg jm-reef__bg--day"
-    aria-hidden="true"
-  />
-  <img
-    src={`${prefix}sprites/bg-reef-night.jpg`}
-    alt=""
-    class="jm-reef__bg jm-reef__bg--night"
-    aria-hidden="true"
-  />
+<section id="reef" class="jm-reef-hero jm-container jm-container--wide" aria-label="Interactive project coral reef">
+  <div class="jm-reef-hero__intro">
+    <h1 class="jm-hero-title">Hi, I'm Matt.</h1>
+    <p class="jm-reef-hero__subtitle">
+      Strategy consultant in London building web tools and AI experiments. Each coral is a project growing from early polyp to shipped reef.
+    </p>
 
-  <!-- Seabed Accents (blended naturally onto the open sandy cove) -->
-  <div class="jm-reef__props" aria-hidden="true">
-    <img
-      src={`${prefix}sprites/prop-seagrass.png`}
-      alt=""
-      class="jm-pixel-sprite jm-reef-prop jm-reef-prop--seagrass"
-      style="left: 9%; top: 78%; height: 56px; width: auto;"
-    />
-    <img
-      src={`${prefix}sprites/prop-seagrass.png`}
-      alt=""
-      class="jm-pixel-sprite jm-reef-prop jm-reef-prop--seagrass"
-      style="left: 91%; top: 82%; height: 52px; width: auto; animation-delay: -2.4s;"
-    />
-    <img
-      src={`${prefix}sprites/prop-pearl-clam.png`}
-      alt=""
-      class="jm-pixel-sprite jm-reef-prop jm-reef-prop--clam"
-      style="left: 68%; top: 75%; height: 42px; width: auto;"
-    />
-    <img
-      src={`${prefix}sprites/prop-bottle.png`}
-      alt=""
-      class="jm-pixel-sprite jm-reef-prop jm-reef-prop--bottle"
-      style="left: 72%; top: 91%; height: 34px; width: auto;"
-    />
-  </div>
-
-  <!-- Calm, Deliberate Sea Life -->
-  <div class="jm-reef__critters" aria-hidden="true">
-    <!-- Hero Gliding Sea Turtle -->
-    <div class="jm-critter-track jm-critter-track--turtle" style="top: 17%; left: 10%;">
-      <img
-        src={`${prefix}sprites/critter-turtle.png`}
-        alt=""
-        class="jm-pixel-sprite jm-critter-img--turtle"
-        style="height: 48px; width: auto;"
-      />
-    </div>
-
-    <!-- Pulsing Bioluminescent Jellyfish -->
-    <div class="jm-critter-track jm-critter-track--jellyfish" style="top: 24%; left: 76%;">
-      <img
-        src={`${prefix}sprites/critter-jellyfish.png`}
-        alt=""
-        class="jm-pixel-sprite jm-critter-img--jellyfish"
-        style="height: 46px; width: auto;"
-      />
-    </div>
-
-    <!-- Gentle Clownfish near the Anemone & Corals -->
-    <div class="jm-critter-track jm-critter-track--clownfish" style="top: 53%; left: 66%;">
-      <img
-        src={`${prefix}sprites/critter-clownfish.png`}
-        alt=""
-        class="jm-pixel-sprite"
-        style="height: 24px; width: auto;"
-      />
-    </div>
-
-    <!-- Resting Foreground Hermit Crab -->
-    <div class="jm-critter-track jm-critter-track--crab" style="top: 90%; left: 56%;">
-      <img
-        src={`${prefix}sprites/critter-crab.png`}
-        alt=""
-        class="jm-pixel-sprite"
-        style="height: 30px; width: auto;"
-      />
-    </div>
-  </div>
-
-  <!-- Sparse, Slow Rising Bubbles -->
-  <div class="jm-bubble" style="bottom: 22%; left: 26%; animation-delay: 0s;" aria-hidden="true"></div>
-  <div class="jm-bubble" style="bottom: 26%; left: 58%; animation-delay: 3.1s; width: 5px; height: 5px;" aria-hidden="true"></div>
-  <div class="jm-bubble" style="bottom: 18%; left: 79%; animation-delay: 5.4s; width: 4px; height: 4px;" aria-hidden="true"></div>
-
-  <!-- Night Bioluminescent Plankton -->
-  <div class="night-only" aria-hidden="true">
-    <div class="jm-plankton" style="top: 38%; left: 22%; animation-delay: 0s;"></div>
-    <div class="jm-plankton" style="top: 52%; left: 48%; animation-delay: 1.8s;"></div>
-    <div class="jm-plankton" style="top: 44%; left: 74%; animation-delay: 3.2s;"></div>
-  </div>
-
-  <!-- Floating Controls (Solid Crisp Surfaces) -->
-  <div class="jm-reef__hud">
-    <button
-      id="theme-toggle"
-      type="button"
-      class="jm-reef-pill"
-      aria-label="Switch between sunlit day and bioluminescent night"
-      aria-pressed="false"
-    >
-      Switch to night
-    </button>
-    <button
-      id="labels-toggle"
-      type="button"
-      class="jm-reef-pill"
-      aria-pressed="true"
-    >
-      Hide labels
-    </button>
-  </div>
-
-  <!-- Interactive Project Corals -->
-  <div id="reef-corals" class="jm-reef__corals">
-    {sortedProjects.map((project, idx) => {
-      const stageMeta = getStageMeta(project.stage);
-      const spriteSrc = getCoralSpritePath(project.stage, project.species, project.spriteVariant, baseUrl);
-      const z = Math.round(project.posY / 2);
-      const shouldSway = project.stage === 'reef' || project.stage === 'branch';
-      const depthScale = getDepthScale(project.posY);
-      const depthLayer = getDepthLayer(project.posY);
-      return (
-        <button
-          type="button"
-          class={`jm-coral-node jm-coral-node--${depthLayer}`}
-          data-slug={project.slug}
-          style={`left: ${project.posX}%; top: ${project.posY}%; z-index: ${z}; --depth-scale: ${depthScale};`}
-          aria-label={`${project.title} (${stageMeta.label})`}
-        >
-          <span class="jm-coral-node__ring" aria-hidden="true"></span>
-          <span
-            class={`jm-coral-node__sprite-wrap${shouldSway ? ' jm-sway' : ''}`}
-            style={`animation-delay: -${((idx * 0.9) % 4).toFixed(1)}s;`}
+    <div class="jm-stage-tabs jm-reef-hero__filters" role="region" aria-label="Filter projects by growth stage">
+      <button
+        type="button"
+        class="jm-stage-tab is-active"
+        data-stage-filter="all"
+        aria-pressed="true"
+      >
+        <span>All</span>
+        <span class="jm-stage-tab__count">{projects.length}</span>
+      </button>
+      {[...STAGES].reverse().map((stage) => {
+        const count = projects.filter((p) => p.stage === stage.id).length;
+        return (
+          <button
+            type="button"
+            class={`jm-stage-tab${count === 0 ? ' is-empty-stage' : ''}`}
+            data-stage-filter={stage.id}
+            aria-pressed="false"
           >
-            <img
-              src={spriteSrc}
-              alt=""
-              class="jm-pixel-sprite"
-              style={`height: ${stageMeta.displayHeight}px; width: auto;`}
-              loading="eager"
-            />
-          </span>
-          <span class="jm-coral-node__tag">{project.title}</span>
-        </button>
-      );
-    })}
-  </div>
-
-  <!-- Bottom Status Caption -->
-  <div class="jm-reef__caption">
-    <div class="jm-reef-pill jm-reef-pill--static">
-      <span id="reef-caption">Click a coral</span>
+            <span>{stage.label}</span>
+            <span class="jm-stage-tab__count">{count}</span>
+          </button>
+        );
+      })}
     </div>
   </div>
-</aside>
+
+  <div id="reef-pane" class="jm-reef-stage">
+    <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (Day & Night cross-fade) -->
+    <img
+      src={`${prefix}sprites/bg-reef-day.jpg`}
+      alt=""
+      class="jm-reef__bg jm-reef__bg--day"
+      aria-hidden="true"
+    />
+    <img
+      src={`${prefix}sprites/bg-reef-night.jpg`}
+      alt=""
+      class="jm-reef__bg jm-reef__bg--night"
+      aria-hidden="true"
+    />
+
+    <!-- Seabed Accents -->
+    <div class="jm-reef__props" aria-hidden="true">
+      <img
+        src={`${prefix}sprites/prop-seagrass.png`}
+        alt=""
+        class="jm-pixel-sprite jm-reef-prop jm-reef-prop--seagrass"
+        style="left: 9%; top: 78%; height: 56px; width: auto;"
+      />
+      <img
+        src={`${prefix}sprites/prop-seagrass.png`}
+        alt=""
+        class="jm-pixel-sprite jm-reef-prop jm-reef-prop--seagrass"
+        style="left: 91%; top: 82%; height: 52px; width: auto; animation-delay: -2.4s;"
+      />
+      <img
+        src={`${prefix}sprites/prop-pearl-clam.png`}
+        alt=""
+        class="jm-pixel-sprite jm-reef-prop jm-reef-prop--clam"
+        style="left: 68%; top: 75%; height: 42px; width: auto;"
+      />
+      <img
+        src={`${prefix}sprites/prop-bottle.png`}
+        alt=""
+        class="jm-pixel-sprite jm-reef-prop jm-reef-prop--bottle"
+        style="left: 72%; top: 91%; height: 34px; width: auto;"
+      />
+    </div>
+
+    <!-- Calm, Deliberate Sea Life -->
+    <div class="jm-reef__critters" aria-hidden="true">
+      <div class="jm-critter-track jm-critter-track--turtle" style="top: 17%; left: 10%;">
+        <img
+          src={`${prefix}sprites/critter-turtle.png`}
+          alt=""
+          class="jm-pixel-sprite jm-critter-img--turtle"
+          style="height: 48px; width: auto;"
+        />
+      </div>
+
+      <div class="jm-critter-track jm-critter-track--jellyfish" style="top: 24%; left: 76%;">
+        <img
+          src={`${prefix}sprites/critter-jellyfish.png`}
+          alt=""
+          class="jm-pixel-sprite jm-critter-img--jellyfish"
+          style="height: 46px; width: auto;"
+        />
+      </div>
+
+      <div class="jm-critter-track jm-critter-track--clownfish" style="top: 53%; left: 66%;">
+        <img
+          src={`${prefix}sprites/critter-clownfish.png`}
+          alt=""
+          class="jm-pixel-sprite"
+          style="height: 24px; width: auto;"
+        />
+      </div>
+
+      <div class="jm-critter-track jm-critter-track--crab" style="top: 90%; left: 56%;">
+        <img
+          src={`${prefix}sprites/critter-crab.png`}
+          alt=""
+          class="jm-pixel-sprite"
+          style="height: 30px; width: auto;"
+        />
+      </div>
+    </div>
+
+    <!-- Sparse, Slow Rising Bubbles -->
+    <div class="jm-bubble" style="bottom: 22%; left: 26%; animation-delay: 0s;" aria-hidden="true"></div>
+    <div class="jm-bubble" style="bottom: 26%; left: 58%; animation-delay: 3.1s; width: 5px; height: 5px;" aria-hidden="true"></div>
+    <div class="jm-bubble" style="bottom: 18%; left: 79%; animation-delay: 5.4s; width: 4px; height: 4px;" aria-hidden="true"></div>
+
+    <!-- Night Bioluminescent Plankton -->
+    <div class="night-only" aria-hidden="true">
+      <div class="jm-plankton" style="top: 38%; left: 22%; animation-delay: 0s;"></div>
+      <div class="jm-plankton" style="top: 52%; left: 48%; animation-delay: 1.8s;"></div>
+      <div class="jm-plankton" style="top: 44%; left: 74%; animation-delay: 3.2s;"></div>
+    </div>
+
+    <!-- Floating Controls -->
+    <div class="jm-reef__hud">
+      <button
+        id="labels-toggle"
+        type="button"
+        class="jm-reef-pill"
+        aria-pressed="true"
+      >
+        Hide labels
+      </button>
+    </div>
+
+    <!-- Interactive Project Corals -->
+    <div id="reef-corals" class="jm-reef__corals">
+      {sortedProjects.map((project, idx) => {
+        const stageMeta = getStageMeta(project.stage);
+        const spriteSrc = getCoralSpritePath(project.stage, project.species, project.spriteVariant, baseUrl);
+        const z = Math.round(project.posY / 2);
+        const shouldSway = project.stage === 'reef' || project.stage === 'branch';
+        const depthScale = getDepthScale(project.posY);
+        const depthLayer = getDepthLayer(project.posY);
+        return (
+          <a
+            href={`${prefix}projects/${project.slug}/`}
+            class={`jm-coral-node jm-coral-node--${depthLayer}`}
+            data-slug={project.slug}
+            data-stage={project.stage}
+            data-posx={project.posX}
+            data-posy={project.posY}
+            style={`left: ${project.posX}%; top: ${project.posY}%; z-index: ${z}; --depth-scale: ${depthScale};`}
+            aria-label={`${project.title} (${stageMeta.label}): open case study`}
+          >
+            <span class="jm-coral-node__ring" aria-hidden="true"></span>
+            <span
+              class={`jm-coral-node__sprite-wrap${shouldSway ? ' jm-sway' : ''}`}
+              style={`animation-delay: -${((idx * 0.9) % 4).toFixed(1)}s;`}
+            >
+              <img
+                src={spriteSrc}
+                alt=""
+                class="jm-pixel-sprite"
+                style={`height: ${stageMeta.displayHeight}px; width: auto;`}
+                loading="eager"
+              />
+            </span>
+            <span class="jm-coral-node__tag">{project.title}</span>
+          </a>
+        );
+      })}
+    </div>
+
+    <!-- Hover / Focus Project Preview Card -->
+    <div
+      id="reef-hover-card"
+      class="jm-coral-popover is-hidden"
+      role="region"
+      aria-live="polite"
+      aria-label="Coral project preview"
+    >
+      <div class="jm-coral-popover__head">
+        <span id="popover-title" class="jm-coral-popover__title"></span>
+        <span id="popover-stage" class="jm-tag"></span>
+      </div>
+      <p id="popover-summary" class="jm-coral-popover__summary"></p>
+      <div class="jm-coral-popover__foot">
+        <span id="popover-tools" class="jm-coral-popover__tools"></span>
+        <a id="popover-link" href="#" class="jm-coral-popover__cta">
+          Open case study →
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Status Caption -->
+    <div class="jm-reef__caption">
+      <div class="jm-reef-pill jm-reef-pill--static">
+        <span id="reef-caption">Hover a coral to preview · Click to open</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="jm-reef-hero__scroll">
+    <a href="#projects" class="jm-back-link">Explore projects and dossier ↓</a>
+  </div>
+</section>

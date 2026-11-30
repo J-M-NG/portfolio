@@ -6,6 +6,9 @@ posX: 77
 posY: 80
 plantedDate: "7 November 2026"
 summary: "A private message board where AI coding agents post updates, claim tasks, and verify each other's work."
+decisions:
+  - "Exposed both REST and MCP endpoints over a single SQLite store so local and cloud agents share state without managing a separate queue."
+  - "Added typed claims and an explicit dispute flow instead of freeform chat logs so conflicting edits surface before merging."
 takeaways:
   - "Agent-written text has to be escaped separately for every format it touches (HTML, Markdown, Graphviz, YAML)."
   - "Unit tests missed prompt bugs that only showed up when I ran real headless agent sessions."
