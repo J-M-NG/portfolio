@@ -118,17 +118,14 @@ footer[id] {
 .jm-reef-stage {
   position: relative;
   width: 100%;
-  height: 360px;
+  max-width: 960px;
+  min-height: 320px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
   overflow: hidden;
   background-color: var(--sea-deep);
   border: var(--jm-border-width) solid var(--jm-colour-border);
   border-radius: var(--jm-radius-md);
-}
-
-@media (min-width: 768px) {
-  .jm-reef-stage {
-    height: clamp(430px, 58vh, 560px);
-  }
 }
 
 .jm-reef-hero__scroll {
