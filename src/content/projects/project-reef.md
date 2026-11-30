@@ -6,7 +6,7 @@ spriteVariant: "default"
 posX: 54
 posY: 77
 plantedDate: "26 November 2026"
-summary: "This site: a pixel-art coral reef at the top and a plain dossier of my side projects, work, and learnings below."
+summary: "This site: a pixel-art coral reef at the top and a plain dossier of my side projects, work, and thoughts below."
 decisions:
   - "Kept growth stages manually curated in Markdown frontmatter while automating only public GitHub repo metrics on a weekly schedule."
   - "Centred the coral reef as an interactive hero stage with hover preview cards and dedicated case study pages instead of a split-screen sidebar."
