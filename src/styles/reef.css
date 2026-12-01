@@ -539,6 +539,35 @@ footer[id] {
   max-width: 60ch;
 }
 
+/* Keep summary list row dividers continuous across multi-line values */
+.jm-summary-list--no-actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.jm-summary-list--no-actions .jm-summary-list__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--jm-space-1);
+  padding: var(--jm-space-3) 0;
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+@media (min-width: 640px) {
+  .jm-summary-list--no-actions .jm-summary-list__row {
+    grid-template-columns: minmax(9rem, 1fr) 2fr;
+    gap: var(--jm-space-4);
+    align-items: baseline;
+  }
+}
+
+.jm-summary-list--no-actions dt,
+.jm-summary-list--no-actions dd {
+  border-bottom: 0;
+  padding: 0;
+  margin: 0;
+}
+
 /* Stage Filter Bar */
 .jm-stage-tabs {
   display: grid;
