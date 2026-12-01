@@ -80,19 +80,23 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
         </div>
       </div>
     </div>
-    <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (Day & Night cross-fade) -->
-    <img
-      src={`${prefix}sprites/bg-reef-day.jpg`}
-      alt=""
-      class="jm-reef__bg jm-reef__bg--day"
-      aria-hidden="true"
-    />
-    <img
-      src={`${prefix}sprites/bg-reef-night.jpg`}
-      alt=""
-      class="jm-reef__bg jm-reef__bg--night"
-      aria-hidden="true"
-    />
+    <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (Day & Night cross-fade, responsive 16:9 / 3:4) -->
+    <picture class="jm-reef__picture" aria-hidden="true">
+      <source media="(max-aspect-ratio: 4/3)" srcset={`${prefix}sprites/bg-reef-day-tall.jpg`} />
+      <img
+        src={`${prefix}sprites/bg-reef-day.jpg`}
+        alt=""
+        class="jm-reef__bg jm-reef__bg--day"
+      />
+    </picture>
+    <picture class="jm-reef__picture" aria-hidden="true">
+      <source media="(max-aspect-ratio: 4/3)" srcset={`${prefix}sprites/bg-reef-night-tall.jpg`} />
+      <img
+        src={`${prefix}sprites/bg-reef-night.jpg`}
+        alt=""
+        class="jm-reef__bg jm-reef__bg--night"
+      />
+    </picture>
 
     <!-- Seabed Accents -->
     <div class="jm-reef__props" aria-hidden="true">

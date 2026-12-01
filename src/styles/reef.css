@@ -139,17 +139,32 @@ footer[id] {
   pointer-events: auto;
 }
 
-.jm-reef__bg {
+.jm-reef__picture {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
-  image-rendering: pixelated;
   pointer-events: none;
   z-index: 1;
+}
+
+.jm-reef__bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 65%;
+  image-rendering: pixelated;
+  pointer-events: none;
   transition: opacity 0.45s ease;
+}
+
+@media (max-aspect-ratio: 4/3) {
+  .jm-reef__bg {
+    object-position: center 80%;
+  }
 }
 
 .jm-reef__bg--day {
