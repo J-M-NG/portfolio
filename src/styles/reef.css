@@ -73,12 +73,35 @@ footer[id] {
 }
 
 .jm-reef-hero {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  scroll-margin-top: 3.75rem;
+}
+
+.jm-reef-stage {
+  position: relative;
+  width: 100%;
+  min-height: max(560px, calc(100svh - 3.75rem));
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--jm-space-4);
-  padding-top: var(--jm-space-5);
-  padding-bottom: var(--jm-space-6);
+  justify-content: space-between;
+  overflow: hidden;
+  background-color: var(--sea-deep);
+}
+
+.jm-reef-hero__overlay {
+  position: relative;
+  z-index: 30;
+  width: 100%;
+  padding: var(--jm-space-6) var(--jm-space-4) var(--jm-space-8);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--jm-colour-background) 88%, transparent) 0%,
+    color-mix(in srgb, var(--jm-colour-background) 68%, transparent) 62%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
 .jm-reef-hero__intro {
@@ -113,23 +136,7 @@ footer[id] {
   width: 100%;
   max-width: 34rem;
   margin-top: var(--jm-space-1);
-}
-
-.jm-reef-stage {
-  position: relative;
-  width: 100%;
-  max-width: 960px;
-  min-height: 320px;
-  aspect-ratio: 16 / 9;
-  margin: 0 auto;
-  overflow: hidden;
-  background-color: var(--sea-deep);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
-  border-radius: var(--jm-radius-md);
-}
-
-.jm-reef-hero__scroll {
-  padding-top: var(--jm-space-1);
+  pointer-events: auto;
 }
 
 .jm-reef__bg {
@@ -179,35 +186,35 @@ footer[id] {
 }
 
 .jm-reef__corals {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   z-index: 20;
 }
 
-.jm-reef__hud {
-  position: absolute;
-  top: var(--jm-space-3);
-  left: var(--jm-space-3);
+.jm-reef__bottom {
+  position: relative;
   z-index: 35;
+  width: 100%;
+  max-width: var(--jm-container-wide-max, 1200px);
+  margin: 0 auto;
+  padding: 0 var(--jm-space-4) var(--jm-space-4);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--jm-space-2);
-}
-
-.jm-reef__caption {
-  position: absolute;
-  bottom: var(--jm-space-3);
-  left: var(--jm-space-3);
-  right: var(--jm-space-3);
-  z-index: 35;
-  display: flex;
-  justify-content: flex-start;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
   pointer-events: none;
 }
 
+.jm-reef__bottom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jm-space-2);
+}
+
 .jm-reef-pill {
+  pointer-events: auto;
   background-color: var(--jm-colour-surface);
   color: var(--jm-colour-text);
   border: var(--jm-border-width) solid var(--jm-colour-border-strong);
@@ -217,6 +224,12 @@ footer[id] {
   font-size: var(--jm-font-size-xs);
   font-weight: var(--jm-font-weight-semibold);
   cursor: pointer;
+}
+
+.jm-reef-pill--link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 .jm-reef-pill:hover {

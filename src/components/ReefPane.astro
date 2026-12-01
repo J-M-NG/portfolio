@@ -44,41 +44,42 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
 }
 ---
 
-<section id="reef" class="jm-reef-hero jm-container jm-container--wide" aria-label="Interactive project coral reef">
-  <div class="jm-reef-hero__intro">
-    <h1 class="jm-hero-title">Hi, I'm Matt.</h1>
-    <p class="jm-reef-hero__subtitle">
-      Strategy consultant in London building web tools and AI experiments. Each coral is a project growing from early polyp to shipped reef.
-    </p>
+<section id="reef" class="jm-reef-hero" aria-label="Interactive project coral reef">
+  <div id="reef-pane" class="jm-reef-stage">
+    <div class="jm-reef-hero__overlay">
+      <div class="jm-reef-hero__intro">
+        <h1 class="jm-hero-title">Hi, I'm Matt.</h1>
+        <p class="jm-reef-hero__subtitle">
+          Strategy consultant in London building web tools and AI experiments. Each coral is a project growing from early polyp to shipped reef.
+        </p>
 
-    <div class="jm-stage-tabs jm-reef-hero__filters" role="region" aria-label="Filter projects by growth stage">
-      <button
-        type="button"
-        class="jm-stage-tab is-active"
-        data-stage-filter="all"
-        aria-pressed="true"
-      >
-        <span>All</span>
-        <span class="jm-stage-tab__count">{projects.length}</span>
-      </button>
-      {[...STAGES].reverse().map((stage) => {
-        const count = projects.filter((p) => p.stage === stage.id).length;
-        return (
+        <div class="jm-stage-tabs jm-reef-hero__filters" role="region" aria-label="Filter projects by growth stage">
           <button
             type="button"
-            class={`jm-stage-tab${count === 0 ? ' is-empty-stage' : ''}`}
-            data-stage-filter={stage.id}
-            aria-pressed="false"
+            class="jm-stage-tab is-active"
+            data-stage-filter="all"
+            aria-pressed="true"
           >
-            <span>{stage.label}</span>
-            <span class="jm-stage-tab__count">{count}</span>
+            <span>All</span>
+            <span class="jm-stage-tab__count">{projects.length}</span>
           </button>
-        );
-      })}
+          {[...STAGES].reverse().map((stage) => {
+            const count = projects.filter((p) => p.stage === stage.id).length;
+            return (
+              <button
+                type="button"
+                class={`jm-stage-tab${count === 0 ? ' is-empty-stage' : ''}`}
+                data-stage-filter={stage.id}
+                aria-pressed="false"
+              >
+                <span>{stage.label}</span>
+                <span class="jm-stage-tab__count">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
-  </div>
-
-  <div id="reef-pane" class="jm-reef-stage">
     <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (Day & Night cross-fade) -->
     <img
       src={`${prefix}sprites/bg-reef-day.jpg`}
@@ -172,18 +173,6 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
       <div class="jm-plankton" style="top: 44%; left: 74%; animation-delay: 3.2s;"></div>
     </div>
 
-    <!-- Floating Controls -->
-    <div class="jm-reef__hud">
-      <button
-        id="labels-toggle"
-        type="button"
-        class="jm-reef-pill"
-        aria-pressed="true"
-      >
-        Hide labels
-      </button>
-    </div>
-
     <!-- Interactive Project Corals -->
     <div id="reef-corals" class="jm-reef__corals">
       {sortedProjects.map((project, idx) => {
@@ -244,15 +233,25 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
       </div>
     </div>
 
-    <!-- Bottom Status Caption -->
-    <div class="jm-reef__caption">
+    <!-- Bottom Status & Controls Bar -->
+    <div class="jm-reef__bottom">
       <div class="jm-reef-pill jm-reef-pill--static">
         <span id="reef-caption">Hover a coral to preview · Click to open</span>
       </div>
-    </div>
-  </div>
 
-  <div class="jm-reef-hero__scroll">
-    <a href="#projects" class="jm-back-link">Explore projects and dossier ↓</a>
+      <div class="jm-reef__bottom-actions">
+        <a href="#projects" class="jm-reef-pill jm-reef-pill--link">
+          Explore projects and dossier ↓
+        </a>
+        <button
+          id="labels-toggle"
+          type="button"
+          class="jm-reef-pill"
+          aria-pressed="true"
+        >
+          Hide labels
+        </button>
+      </div>
+    </div>
   </div>
 </section>
