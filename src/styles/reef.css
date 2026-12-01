@@ -94,7 +94,7 @@ footer[id] {
   position: relative;
   z-index: 30;
   width: 100%;
-  padding: var(--jm-space-6) var(--jm-space-4) var(--jm-space-8);
+  padding: clamp(1.25rem, 3.5vh, 2.5rem) var(--jm-space-4) clamp(1.5rem, 5vh, 3.5rem);
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--jm-colour-background) 88%, transparent) 0%,
@@ -164,6 +164,12 @@ footer[id] {
 @media (max-aspect-ratio: 4/3) {
   .jm-reef__bg {
     object-position: center 80%;
+  }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .jm-reef__bg {
+    object-position: center bottom;
   }
 }
 
@@ -398,8 +404,9 @@ footer[id] {
 /* Interactive Coral Nodes */
 .jm-coral-node {
   --depth-scale: 1;
+  --device-scale: 1;
   position: absolute;
-  transform: translate(-50%, -84%) scale(var(--depth-scale));
+  transform: translate(-50%, -84%) scale(calc(var(--depth-scale) * var(--device-scale)));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -420,7 +427,7 @@ footer[id] {
 .jm-coral-node:hover,
 .jm-coral-node:focus-visible,
 .jm-coral-node.is-highlighted {
-  transform: translate(-50%, -90%) scale(calc(var(--depth-scale) * 1.1));
+  transform: translate(-50%, -90%) scale(calc(var(--depth-scale) * var(--device-scale) * 1.1));
   z-index: 45 !important;
 }
 
@@ -465,6 +472,23 @@ footer[id] {
   font-weight: var(--jm-font-weight-semibold);
   white-space: nowrap;
   transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+@media (max-width: 639px) {
+  .jm-coral-node {
+    --device-scale: 0.72;
+  }
+
+  .jm-coral-node__tag {
+    font-size: 10px;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .jm-reef__bottom .jm-reef-pill--static {
+    display: none;
+  }
 }
 
 .labels-off .jm-coral-node__tag {

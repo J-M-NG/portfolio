@@ -80,8 +80,9 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
         </div>
       </div>
     </div>
-    <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (Day & Night cross-fade, responsive 16:9 / 3:4) -->
+    <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (Day & Night cross-fade, responsive 16:9 / 3:4 / 9:16) -->
     <picture class="jm-reef__picture" aria-hidden="true">
+      <source media="(max-aspect-ratio: 3/4)" srcset={`${prefix}sprites/bg-reef-day-mobile.jpg`} />
       <source media="(max-aspect-ratio: 4/3)" srcset={`${prefix}sprites/bg-reef-day-tall.jpg`} />
       <img
         src={`${prefix}sprites/bg-reef-day.jpg`}
@@ -90,6 +91,7 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
       />
     </picture>
     <picture class="jm-reef__picture" aria-hidden="true">
+      <source media="(max-aspect-ratio: 3/4)" srcset={`${prefix}sprites/bg-reef-night-mobile.jpg`} />
       <source media="(max-aspect-ratio: 4/3)" srcset={`${prefix}sprites/bg-reef-night-tall.jpg`} />
       <img
         src={`${prefix}sprites/bg-reef-night.jpg`}
