@@ -9,7 +9,7 @@ const projects = defineCollection({
     species: z.enum(['staghorn', 'fan', 'anemone', 'kelp', 'brain']),
     spriteVariant: z.enum(['default', 'alt']).optional().default('default'),
     posX: z.number().min(5).max(95),
-    posY: z.number().min(55).max(95),
+    posY: z.number().min(55).max(98),
     plantedDate: z.string(),
     summary: z.string(),
     decisions: z.array(z.string()).optional().default([]),

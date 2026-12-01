@@ -2,8 +2,8 @@
 title: "Cheat Arena"
 stage: "bud"
 species: "brain"
-posX: 38
-posY: 86
+posX: 86
+posY: 94
 plantedDate: "7 November 2026"
 summary: "A benchmark where LLMs play a warehouse game with hidden loopholes and get scored on both skill and honesty."
 decisions:

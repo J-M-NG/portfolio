@@ -2,8 +2,8 @@
 title: "UI Kit"
 stage: "reef"
 species: "fan"
-posX: 25
-posY: 74
+posX: 35
+posY: 94
 plantedDate: "11 November 2026"
 summary: "One plain CSS file I wrote so my Python and static tools look decent without pulling in React."
 decisions:

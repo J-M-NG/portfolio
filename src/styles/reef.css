@@ -212,26 +212,14 @@ footer[id] {
   z-index: 20;
 }
 
-.jm-reef__bottom {
-  position: relative;
-  z-index: 35;
-  width: 100%;
-  max-width: var(--jm-container-wide-max, 1200px);
-  margin: 0 auto;
-  padding: 0 var(--jm-space-4) var(--jm-space-4);
+.jm-reef-hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--jm-space-2);
-  pointer-events: none;
-}
-
-.jm-reef__bottom-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--jm-space-2);
+  margin-top: var(--jm-space-1);
+  pointer-events: auto;
 }
 
 .jm-reef-pill {

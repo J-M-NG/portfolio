@@ -32,8 +32,8 @@ const prefix = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
 const sortedProjects = [...projects].sort((a, b) => a.posY - b.posY);
 
 function getDepthScale(posY: number): string {
-  const clamped = Math.max(68, Math.min(92, posY));
-  const scale = 0.88 + ((clamped - 68) / 24) * 0.2;
+  const clamped = Math.max(68, Math.min(96, posY));
+  const scale = 0.88 + ((clamped - 68) / 28) * 0.2;
   return scale.toFixed(2);
 }
 
@@ -77,6 +77,20 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
               </button>
             );
           })}
+        </div>
+
+        <div class="jm-reef-hero__actions">
+          <a href="#projects" class="jm-reef-pill jm-reef-pill--link">
+            Explore projects and dossier ↓
+          </a>
+          <button
+            id="labels-toggle"
+            type="button"
+            class="jm-reef-pill"
+            aria-pressed="true"
+          >
+            Hide labels
+          </button>
         </div>
       </div>
     </div>
@@ -239,25 +253,5 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
       </div>
     </div>
 
-    <!-- Bottom Status & Controls Bar -->
-    <div class="jm-reef__bottom">
-      <div class="jm-reef-pill jm-reef-pill--static">
-        <span id="reef-caption">Hover a coral to preview · Click to open</span>
-      </div>
-
-      <div class="jm-reef__bottom-actions">
-        <a href="#projects" class="jm-reef-pill jm-reef-pill--link">
-          Explore projects and dossier ↓
-        </a>
-        <button
-          id="labels-toggle"
-          type="button"
-          class="jm-reef-pill"
-          aria-pressed="true"
-        >
-          Hide labels
-        </button>
-      </div>
-    </div>
   </div>
 </section>

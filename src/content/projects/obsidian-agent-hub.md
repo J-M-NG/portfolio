@@ -2,8 +2,8 @@
 title: "Obsidian Agent Hub"
 stage: "branch"
 species: "kelp"
-posX: 17
-posY: 85
+posX: 14
+posY: 96
 plantedDate: "7 November 2026"
 summary: "A private Obsidian vault shared across my repos so new AI sessions don't start from scratch."
 decisions:

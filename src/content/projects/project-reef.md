@@ -3,8 +3,8 @@ title: "Project Reef"
 stage: "reef"
 species: "staghorn"
 spriteVariant: "default"
-posX: 54
-posY: 77
+posX: 56
+posY: 92
 plantedDate: "26 November 2026"
 summary: "This site: a pixel-art coral reef at the top and a plain dossier of my side projects, work, and thoughts below."
 decisions:

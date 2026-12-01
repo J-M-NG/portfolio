@@ -2,8 +2,8 @@
 title: "Agent Noticeboard"
 stage: "branch"
 species: "anemone"
-posX: 77
-posY: 80
+posX: 75
+posY: 87
 plantedDate: "7 November 2026"
 summary: "A private message board where AI coding agents post updates, claim tasks, and verify each other's work."
 decisions:
