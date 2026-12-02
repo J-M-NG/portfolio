@@ -1134,6 +1134,26 @@ footer[id] {
   margin: 0;
 }
 
+.jm-mermaid {
+  margin: var(--jm-space-3) 0;
+  padding: var(--jm-space-4);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-md);
+  background-color: var(--jm-colour-surface);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-family: var(--jm-font-family-mono);
+  font-size: var(--jm-font-size-xs);
+  color: var(--jm-colour-text-secondary);
+}
+
+.jm-mermaid svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 /* Horizontal Stage Stepper (interim .jm-stepper pattern) */
 .jm-stepper {
   list-style: none;
