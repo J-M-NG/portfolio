@@ -55,6 +55,7 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
 <BaseLayout
   title={`${data.title} | ${profile.name}`}
   description={data.summary}
+  image={data.screenshotImage}
 >
   <div class="jm-page">
     <SiteHeader name={profile.name} baseUrl={baseUrl} currentPath="project" />
@@ -79,15 +80,6 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
             />
           </div>
           <div class="jm-stack jm-stack--tight">
-            <div class="jm-cluster">
-              <span class={`jm-tag ${stageMeta.tagClass}`}>{stageMeta.label}</span>
-              <span class="jm-secondary-text" style="font-size: var(--jm-font-size-xs); text-transform: capitalize;">
-                {data.species} coral
-              </span>
-              <span class="jm-secondary-text jm-num" style="font-size: var(--jm-font-size-xs);">
-                Started {data.plantedDate}
-              </span>
-            </div>
             <h1 class="jm-case-study__title">{data.title}</h1>
             <p class="jm-case-study__summary">{data.summary}</p>
           </div>
@@ -114,26 +106,42 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
         )}
       </header>
 
-      <section aria-label="Growth stage progress" class="jm-stack jm-stack--tight">
-        <div class="jm-stage-grid">
-          {STAGES.map((st, i) => (
-            <div class={`jm-stage-step ${i <= activeStageIdx ? 'is-active' : ''}`}>
-              <span class="jm-stage-step__name">{st.label}</span>
-              <span class="jm-stage-step__desc">{st.desc}</span>
-            </div>
-          ))}
-        </div>
+      <section aria-label="Project stage" class="jm-stack jm-stack--tight">
+        <ol class="jm-stepper">
+          {STAGES.map((st, i) => {
+            const stateClass =
+              i < activeStageIdx
+                ? 'is-complete'
+                : i === activeStageIdx
+                  ? 'is-current'
+                  : 'is-future';
+            return (
+              <li
+                class={`jm-stepper__step ${stateClass}`}
+                aria-current={i === activeStageIdx ? 'step' : undefined}
+              >
+                <span class="jm-stepper__dot" aria-hidden="true"></span>
+                <span class="jm-stepper__label">{st.label}</span>
+                <span class="jm-stepper__desc">{st.desc}</span>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
-      <section aria-label="Project overview">
+      <section aria-label="At a glance" class="jm-stack jm-stack--tight">
+        <h2>At a glance</h2>
         <dl class="jm-summary-list jm-summary-list--no-actions">
           <div class="jm-summary-list__row">
             <dt>Status</dt>
-            <dd>{stageMeta.label} ({stageMeta.desc})</dd>
+            <dd>
+              <span class={`jm-tag ${stageMeta.tagClass}`}>{stageMeta.label}</span>
+              <span class="jm-secondary-text"> · {stageMeta.desc}</span>
+            </dd>
           </div>
           <div class="jm-summary-list__row">
-            <dt>Started</dt>
-            <dd class="jm-num">{data.plantedDate}</dd>
+            <dt>Timeline</dt>
+            <dd class="jm-num">Started {data.plantedDate}</dd>
           </div>
           {data.tools.length > 0 && (
             <div class="jm-summary-list__row">
@@ -142,8 +150,21 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
             </div>
           )}
           <div class="jm-summary-list__row">
-            <dt>Visibility</dt>
-            <dd>{data.githubRepo ? `Public (${data.githubRepo})` : 'Private repository'}</dd>
+            <dt>Links</dt>
+            <dd class="jm-cluster">
+              {data.demoUrl && (
+                <a href={data.demoUrl} target="_blank" rel="noopener noreferrer">
+                  Live site ↗
+                </a>
+              )}
+              {repoUrl ? (
+                <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+                  {data.githubRepo} ↗
+                </a>
+              ) : (
+                <span class="jm-secondary-text">Private repository</span>
+              )}
+            </dd>
           </div>
         </dl>
       </section>
@@ -254,7 +275,6 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       email={profile.email}
       githubUrl={profile.githubUrl}
       linkedinUrl={profile.linkedinUrl}
-      syncedAt={syncedAt}
     />
   </div>
 </BaseLayout>

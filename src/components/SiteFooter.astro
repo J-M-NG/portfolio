@@ -4,10 +4,10 @@ interface Props {
   email?: string;
   githubUrl: string;
   linkedinUrl?: string;
-  syncedAt: string;
+  syncedAt?: string;
 }
 
-const { name, email, githubUrl, linkedinUrl, syncedAt } = Astro.props;
+const { name, email, githubUrl, linkedinUrl } = Astro.props;
 ---
 
 <footer id="contact" class="jm-footer jm-site-footer">
@@ -46,7 +46,7 @@ const { name, email, githubUrl, linkedinUrl, syncedAt } = Astro.props;
           )}
         </div>
         <p class="jm-colophon">
-          {name} · London · Repo stats last synced {syncedAt}
+          {name} · London
         </p>
       </div>
     </div>

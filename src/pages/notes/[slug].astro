@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import profile from '../../data/profile.json';
-import githubMetaFile from '../../data/github-meta.json';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes');
@@ -24,7 +23,6 @@ const linkedProject = note.data.projectSlug
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
 ---
 
 <BaseLayout title={`${note.data.title} | ${profile.name}`}>
@@ -79,7 +77,71 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       email={profile.email}
       githubUrl={profile.githubUrl}
       linkedinUrl={profile.linkedinUrl}
-      syncedAt={syncedAt}
     />
   </div>
+
+  <script is:inline>
+    (function () {
+      var blocks = document.querySelectorAll('pre[data-language="mermaid"], pre code.language-mermaid');
+      if (!blocks.length) return;
+
+      var containers = [];
+      blocks.forEach(function (node) {
+        var pre = node.tagName === 'PRE' ? node : node.closest('pre');
+        if (!pre || pre.getAttribute('data-mermaid-processed') === 'true') return;
+        pre.setAttribute('data-mermaid-processed', 'true');
+
+        var source = (pre.textContent || '').trim();
+        if (!source) return;
+
+        var wrap = document.createElement('figure');
+        wrap.className = 'jm-mermaid';
+        wrap.setAttribute('data-mermaid-source', source);
+        wrap.textContent = source;
+        pre.replaceWith(wrap);
+        containers.push(wrap);
+      });
+
+      if (!containers.length) return;
+
+      function isDarkTheme() {
+        var attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'dark' || attr === 'light') return attr === 'dark';
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+
+      import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
+        .then(function (mod) {
+          var mermaid = mod.default || mod;
+
+          function renderAll() {
+            mermaid.initialize({
+              startOnLoad: false,
+              securityLevel: 'strict',
+              theme: isDarkTheme() ? 'dark' : 'neutral',
+              fontFamily: 'DM Sans, system-ui, sans-serif',
+            });
+
+            containers.forEach(function (el, idx) {
+              var src = el.getAttribute('data-mermaid-source') || '';
+              var id = 'jm-mermaid-' + idx + '-' + Date.now();
+              mermaid
+                .render(id, src)
+                .then(function (res) {
+                  el.innerHTML = res.svg;
+                })
+                .catch(function () {
+                  el.textContent = src;
+                });
+            });
+          }
+
+          renderAll();
+          window.addEventListener('reef-theme-change', renderAll);
+        })
+        .catch(function () {
+          // Leave plain-text diagram source visible if offline or blocked
+        });
+    })();
+  </script>
 </BaseLayout>

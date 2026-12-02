@@ -7,8 +7,7 @@ import Experience from '../components/Experience.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import profile from '../data/profile.json';
 import experience from '../data/experience.json';
-import githubMetaFile from '../data/github-meta.json';
-import { getCoralSpritePath, getStageMeta } from '../lib/reef';
+import { STAGES, getCoralSpritePath, getStageMeta } from '../lib/reef';
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -45,15 +44,26 @@ const projects = projectEntries
   })
   .sort((a, b) => stageOrder[a.stage] - stageOrder[b.stage]);
 
-const notes = noteEntries.map((entry) => ({
-  slug: entry.id.replace(/\.md$/, ''),
-  title: entry.data.title,
-  date: entry.data.date,
-  tag: entry.data.tag,
-  projectSlug: entry.data.projectSlug ?? null,
-}));
+const activeStages = [...STAGES]
+  .reverse()
+  .map((stage) => ({
+    ...stage,
+    count: projects.filter((p) => p.stage === stage.id).length,
+  }))
+  .filter((stage) => stage.count > 0);
 
-const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
+const hasFeaturedFirstCard = projects.length % 2 === 1;
+
+const notes = noteEntries
+  .map((entry) => ({
+    slug: entry.id.replace(/\.md$/, ''),
+    title: entry.data.title,
+    date: entry.data.date,
+    timestamp: Date.parse(entry.data.date) || 0,
+    tag: entry.data.tag,
+    projectSlug: entry.data.projectSlug ?? null,
+  }))
+  .sort((a, b) => b.timestamp - a.timestamp);
 
 const clientPayload = {
   projects: projects.map((p) => ({
@@ -106,10 +116,33 @@ const clientPayload = {
           </span>
         </div>
 
+        <div class="jm-stage-tabs jm-projects-filters" role="region" aria-label="Filter projects by stage">
+          <button
+            type="button"
+            class="jm-stage-tab is-active"
+            data-stage-filter="all"
+            aria-pressed="true"
+          >
+            <span>All</span>
+            <span class="jm-stage-tab__count">{projects.length}</span>
+          </button>
+          {activeStages.map((stage) => (
+            <button
+              type="button"
+              class="jm-stage-tab"
+              data-stage-filter={stage.id}
+              aria-pressed="false"
+            >
+              <span>{stage.label}</span>
+              <span class="jm-stage-tab__count">{stage.count}</span>
+            </button>
+          ))}
+        </div>
+
         <div id="project-list" class="jm-project-grid">
-          {projects.map((p) => (
+          {projects.map((p, idx) => (
             <article
-              class="jm-reef-card"
+              class={`jm-reef-card${hasFeaturedFirstCard && idx === 0 ? ' jm-reef-card--featured' : ''}`}
               data-project-row={p.slug}
               data-stage={p.stage}
             >
@@ -137,44 +170,43 @@ const clientPayload = {
                   <span class="jm-reef-card__desc">{p.summary}</span>
                 </span>
               </a>
-              <div class="jm-reef-card__footer">
-                <span class="jm-reef-card__meta">
-                  <span style="text-transform: capitalize;">{p.species} coral</span>
-                  {p.tools.length > 0 && (
-                    <span> · {p.tools.slice(0, 3).join(', ')}</span>
-                  )}
-                </span>
-                {(p.demoUrl || p.githubRepo) && (
-                  <span class="jm-reef-card__links">
-                    {p.demoUrl && (
-                      <a
-                        href={p.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="jm-reef-card__link"
-                      >
-                        Live site ↗
-                      </a>
-                    )}
-                    {p.githubRepo && (
-                      <a
-                        href={`https://github.com/${p.githubRepo}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="jm-reef-card__link"
-                      >
-                        GitHub ↗
-                      </a>
-                    )}
+              {(p.tools.length > 0 || p.demoUrl || p.githubRepo) && (
+                <div class="jm-reef-card__footer">
+                  <span class="jm-reef-card__meta">
+                    {p.tools.slice(0, 3).join(', ')}
                   </span>
-                )}
-              </div>
+                  {(p.demoUrl || p.githubRepo) && (
+                    <span class="jm-reef-card__links">
+                      {p.demoUrl && (
+                        <a
+                          href={p.demoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="jm-reef-card__link"
+                        >
+                          Live site ↗
+                        </a>
+                      )}
+                      {p.githubRepo && (
+                        <a
+                          href={`https://github.com/${p.githubRepo}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="jm-reef-card__link"
+                        >
+                          GitHub ↗
+                        </a>
+                      )}
+                    </span>
+                  )}
+                </div>
+              )}
             </article>
           ))}
         </div>
 
         <div id="project-empty" class="jm-empty-inline is-hidden">
-          <p class="jm-secondary-text">No corals in this stage yet. Select another stage above to view the rest of the reef.</p>
+          <p class="jm-secondary-text">No projects in this stage yet. Select another stage above to view the rest.</p>
         </div>
       </section>
 
@@ -192,22 +224,16 @@ const clientPayload = {
                 <dt>Now</dt>
                 <dd>{profile.nowLine}</dd>
               </div>
-              <div class="jm-summary-list__row">
-                <dt>Status</dt>
-                <dd>{profile.wipNote}</dd>
-              </div>
             </dl>
           </div>
         </div>
       </section>
 
       <!-- Work Experience & Education -->
-      <div class="jm-container jm-container--wide">
-        <Experience
-          items={experience}
-          resumeNote={profile.resumeNote}
-        />
-      </div>
+      <Experience
+        items={experience}
+        resumeNote={profile.resumeNote}
+      />
 
       <!-- Thoughts -->
       <section id="notes" class="jm-chapter jm-container jm-container--wide">
@@ -223,6 +249,9 @@ const clientPayload = {
             <div id="notes-list" class="jm-notes-list">
               {notes.map((n) => {
                 const linkedProject = projects.find((p) => p.slug === n.projectSlug);
+                const showLinkedProject =
+                  linkedProject &&
+                  linkedProject.title.trim().toLowerCase() !== n.tag.trim().toLowerCase();
                 return (
                   <a
                     href={`${baseUrl}notes/${n.slug}/`}
@@ -234,7 +263,7 @@ const clientPayload = {
                       <span class="jm-note-item__title">{n.title}</span>
                       <span class="jm-note-item__meta">
                         {n.tag}
-                        {linkedProject ? ` · ${linkedProject.title}` : ''}
+                        {showLinkedProject ? ` · ${linkedProject.title}` : ''}
                       </span>
                     </span>
                     <span class="jm-note-item__date jm-num">{n.date}</span>
@@ -252,7 +281,6 @@ const clientPayload = {
       email={profile.email}
       githubUrl={profile.githubUrl}
       linkedinUrl={profile.linkedinUrl}
-      syncedAt={syncedAt}
     />
   </div>
 
@@ -280,6 +308,32 @@ const clientPayload = {
     const popToolsEl = document.getElementById('popover-tools');
     const popLinkEl = document.getElementById('popover-link');
 
+    const isTouchDevice = () => window.matchMedia && window.matchMedia('(hover: none)').matches;
+
+    function hydrateNightBackgroundIfDark() {
+      const root = document.documentElement;
+      const attr = root.getAttribute('data-theme');
+      const isDark =
+        attr === 'dark' ||
+        (!attr && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (!isDark) return;
+      const nightPicture = document.getElementById('reef-night-picture');
+      if (!nightPicture || nightPicture.getAttribute('data-hydrated') === 'true') return;
+      nightPicture.querySelectorAll('source[data-srcset]').forEach((source) => {
+        const val = source.getAttribute('data-srcset');
+        if (val) source.setAttribute('srcset', val);
+      });
+      const img = nightPicture.querySelector('img[data-src]');
+      if (img) {
+        const val = img.getAttribute('data-src');
+        if (val) img.setAttribute('src', val);
+      }
+      nightPicture.setAttribute('data-hydrated', 'true');
+    }
+
+    hydrateNightBackgroundIfDark();
+    window.addEventListener('reef-theme-change', hydrateNightBackgroundIfDark);
+
     function matchesFilters(project) {
       return activeStage === 'all' || project.stage === activeStage;
     }
@@ -299,13 +353,15 @@ const clientPayload = {
       if (hoveredSlug && captionEl) {
         const project = PROJECTS.find((item) => item.slug === hoveredSlug);
         if (project) {
-          captionEl.textContent = `${project.title} · ${project.stageLabel} · Click to open case study`;
+          captionEl.textContent = `${project.title} · ${project.stageLabel}`;
         }
       } else if (captionEl) {
         const count = PROJECTS.filter(matchesFilters).length;
         captionEl.textContent =
           count === PROJECTS.length
-            ? 'Hover a coral to preview · Click to open'
+            ? isTouchDevice()
+              ? 'Tap a coral to preview'
+              : 'Hover a coral to preview'
             : `Showing ${count} of ${PROJECTS.length} corals`;
       }
     }

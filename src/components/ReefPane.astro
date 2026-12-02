@@ -2,7 +2,6 @@
 import {
   getCoralSpritePath,
   getStageMeta,
-  STAGES,
   type CoralStage,
   type CoralSpecies,
   type SpriteVariant,
@@ -49,66 +48,36 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
     <div class="jm-reef-hero__overlay">
       <div class="jm-reef-hero__intro">
         <h1 class="jm-hero-title">Hi, I'm Matt.</h1>
-        <p class="jm-reef-hero__subtitle">
-          Strategy consultant in London building web tools and AI experiments. Each coral is a project growing from early polyp to shipped reef.
+        <p class="jm-reef-hero__role">
+          Strategy consultant in London building web tools and AI experiments.
         </p>
-
-        <div class="jm-stage-tabs jm-reef-hero__filters" role="region" aria-label="Filter projects by growth stage">
-          <button
-            type="button"
-            class="jm-stage-tab is-active"
-            data-stage-filter="all"
-            aria-pressed="true"
-          >
-            <span>All</span>
-            <span class="jm-stage-tab__count">{projects.length}</span>
-          </button>
-          {[...STAGES].reverse().map((stage) => {
-            const count = projects.filter((p) => p.stage === stage.id).length;
-            return (
-              <button
-                type="button"
-                class={`jm-stage-tab${count === 0 ? ' is-empty-stage' : ''}`}
-                data-stage-filter={stage.id}
-                aria-pressed="false"
-              >
-                <span>{stage.label}</span>
-                <span class="jm-stage-tab__count">{count}</span>
-              </button>
-            );
-          })}
-        </div>
+        <p class="jm-reef-hero__subtitle">
+          Each coral below is a side project, growing from early idea to live tool.
+        </p>
 
         <div class="jm-reef-hero__actions">
           <a href="#projects" class="jm-reef-pill jm-reef-pill--link">
-            Explore projects and dossier ↓
+            Explore projects ↓
           </a>
-          <button
-            id="labels-toggle"
-            type="button"
-            class="jm-reef-pill"
-            aria-pressed="true"
-          >
-            Hide labels
-          </button>
         </div>
       </div>
     </div>
-    <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (Day & Night cross-fade, responsive 16:9 / 3:4 / 9:16) -->
+
+    <!-- Hand-styled 16-bit Pixel-Art Cove Backgrounds (WebP; night images hydrate only in dark mode) -->
     <picture class="jm-reef__picture" aria-hidden="true">
-      <source media="(max-aspect-ratio: 3/4)" srcset={`${prefix}sprites/bg-reef-day-mobile.jpg`} />
-      <source media="(max-aspect-ratio: 4/3)" srcset={`${prefix}sprites/bg-reef-day-tall.jpg`} />
+      <source media="(max-aspect-ratio: 3/4)" srcset={`${prefix}sprites/bg-reef-day-mobile.webp`} type="image/webp" />
+      <source media="(max-aspect-ratio: 4/3)" srcset={`${prefix}sprites/bg-reef-day-tall.webp`} type="image/webp" />
       <img
-        src={`${prefix}sprites/bg-reef-day.jpg`}
+        src={`${prefix}sprites/bg-reef-day.webp`}
         alt=""
         class="jm-reef__bg jm-reef__bg--day"
       />
     </picture>
-    <picture class="jm-reef__picture" aria-hidden="true">
-      <source media="(max-aspect-ratio: 3/4)" srcset={`${prefix}sprites/bg-reef-night-mobile.jpg`} />
-      <source media="(max-aspect-ratio: 4/3)" srcset={`${prefix}sprites/bg-reef-night-tall.jpg`} />
+    <picture id="reef-night-picture" class="jm-reef__picture" aria-hidden="true">
+      <source media="(max-aspect-ratio: 3/4)" data-srcset={`${prefix}sprites/bg-reef-night-mobile.webp`} type="image/webp" />
+      <source media="(max-aspect-ratio: 4/3)" data-srcset={`${prefix}sprites/bg-reef-night-tall.webp`} type="image/webp" />
       <img
-        src={`${prefix}sprites/bg-reef-night.jpg`}
+        data-src={`${prefix}sprites/bg-reef-night.webp`}
         alt=""
         class="jm-reef__bg jm-reef__bg--night"
       />
@@ -251,6 +220,20 @@ function getDepthLayer(posY: number): 'far' | 'mid' | 'near' {
           Open case study →
         </a>
       </div>
+    </div>
+
+    <div class="jm-reef__stage-controls">
+      <span id="reef-caption" class="jm-reef-pill jm-reef-pill--static">
+        Hover a coral to preview
+      </span>
+      <button
+        id="labels-toggle"
+        type="button"
+        class="jm-reef-pill"
+        aria-pressed="true"
+      >
+        Hide labels
+      </button>
     </div>
 
   </div>
