@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import profile from '../../data/profile.json';
-import githubMetaFile from '../../data/github-meta.json';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes');
@@ -24,7 +23,6 @@ const linkedProject = note.data.projectSlug
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
 ---
 
 <BaseLayout title={`${note.data.title} | ${profile.name}`}>
@@ -79,7 +77,6 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       email={profile.email}
       githubUrl={profile.githubUrl}
       linkedinUrl={profile.linkedinUrl}
-      syncedAt={syncedAt}
     />
   </div>
 </BaseLayout>

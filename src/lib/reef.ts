@@ -5,16 +5,17 @@ export type SpriteVariant = 'default' | 'alt';
 export interface StageMeta {
   id: CoralStage;
   label: string;
+  coralLabel: string;
   desc: string;
   tagClass: string;
   displayHeight: number;
 }
 
 export const STAGES: StageMeta[] = [
-  { id: 'polyp', label: 'Polyp', desc: 'Idea & framing', tagClass: '', displayHeight: 64 },
-  { id: 'bud', label: 'Bud', desc: 'Early prototype', tagClass: 'jm-tag--warning', displayHeight: 80 },
-  { id: 'branch', label: 'Branch', desc: 'Working MVP', tagClass: 'jm-tag--info', displayHeight: 112 },
-  { id: 'reef', label: 'Blooming', desc: 'Shipped & live', tagClass: 'jm-tag--success', displayHeight: 140 },
+  { id: 'polyp', label: 'Idea', coralLabel: 'Polyp', desc: 'Framing & early notes', tagClass: '', displayHeight: 64 },
+  { id: 'bud', label: 'Prototype', coralLabel: 'Bud', desc: 'Early working build', tagClass: 'jm-tag--warning', displayHeight: 80 },
+  { id: 'branch', label: 'MVP', coralLabel: 'Branch', desc: 'Usable core release', tagClass: 'jm-tag--info', displayHeight: 112 },
+  { id: 'reef', label: 'Live', coralLabel: 'Blooming', desc: 'Shipped & maintained', tagClass: 'jm-tag--success', displayHeight: 140 },
 ];
 
 export const STAGE_MAP: Record<CoralStage, StageMeta> = {
