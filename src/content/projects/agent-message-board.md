@@ -1,6 +1,9 @@
 ---
 title: "Agent Noticeboard"
 stage: "branch"
+artefact: "dispatch"
+plaque: "Stopped AI agents from overwriting each other."
+underside: "Unit tests were green until two headless agents claimed the same file at once. Added typed claims and a dispute flow the next afternoon."
 species: "anemone"
 posX: 75
 posY: 87

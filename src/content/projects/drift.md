@@ -1,6 +1,9 @@
 ---
 title: "Drift"
 stage: "branch"
+artefact: "compass"
+plaque: "Zero streaks, zero guilt, zero notifications."
+underside: "Shipped an interactive Demo Mode before OAuth so visitors can test the check-in tone in ten seconds instead of bouncing at a login wall."
 species: "staghorn"
 posX: 46
 posY: 85

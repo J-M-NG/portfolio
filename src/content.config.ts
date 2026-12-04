@@ -6,10 +6,16 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     stage: z.enum(['polyp', 'bud', 'branch', 'reef']),
-    species: z.enum(['staghorn', 'fan', 'anemone', 'kelp', 'brain']),
+    artefact: z
+      .enum(['monoliths', 'arch', 'compass', 'dispatch', 'scales', 'prism'])
+      .optional()
+      .default('monoliths'),
+    plaque: z.string().optional(),
+    underside: z.string().optional(),
+    species: z.enum(['staghorn', 'fan', 'anemone', 'kelp', 'brain']).optional(),
     spriteVariant: z.enum(['default', 'alt']).optional().default('default'),
-    posX: z.number().min(5).max(95),
-    posY: z.number().min(55).max(98),
+    posX: z.number().min(5).max(95).optional(),
+    posY: z.number().min(55).max(98).optional(),
     plantedDate: z.string(),
     summary: z.string(),
     decisions: z.array(z.string()).optional().default([]),

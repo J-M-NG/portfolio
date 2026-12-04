@@ -1,6 +1,9 @@
 ---
 title: "UI Kit"
 stage: "reef"
+artefact: "monoliths"
+plaque: "Passed 186 contrast checks out of sheer stubbornness."
+underside: "Zero frameworks and zero build step. Built after Streamlit stripped my CSS comments twice and I refused to install Tailwind."
 species: "fan"
 posX: 35
 posY: 94

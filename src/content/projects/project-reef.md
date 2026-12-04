@@ -1,6 +1,9 @@
 ---
 title: "Project Reef"
 stage: "reef"
+artefact: "arch"
+plaque: "Started as a coral reef, graduated to an isometric studio shelf."
+underside: "Built with Astro and ui-kit on GitHub Pages. Switched from 27 coral sprites to pure SVG isometric sculptures so adding a project takes one Markdown file."
 species: "staghorn"
 spriteVariant: "default"
 posX: 56

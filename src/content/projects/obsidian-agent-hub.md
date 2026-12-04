@@ -1,6 +1,9 @@
 ---
 title: "Obsidian Agent Hub"
 stage: "branch"
+artefact: "prism"
+plaque: "Stopped repeating myself award, 2026."
+underside: "Two-tier lazy loading: project README plus the top 35 lines of log.md. Agents perform far better when you do not dump 40 files into context."
 species: "kelp"
 posX: 14
 posY: 96

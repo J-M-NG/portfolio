@@ -2,12 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import ReefPane from '../components/ReefPane.astro';
+import ShelfHero from '../components/ShelfHero.astro';
+import IsometricArtefact from '../components/IsometricArtefact.astro';
 import Experience from '../components/Experience.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import profile from '../data/profile.json';
 import experience from '../data/experience.json';
-import { STAGES, getCoralSpritePath, getStageMeta } from '../lib/reef';
+import { STAGES, getStageMeta } from '../lib/reef';
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -18,31 +19,34 @@ const noteEntries = await getCollection('notes');
 
 const stageOrder: Record<string, number> = { reef: 0, branch: 1, bud: 2, polyp: 3 };
 
-const projects = projectEntries
+const sortedProjects = projectEntries
   .map((entry) => {
     const slug = entry.id.replace(/\.md$/, '');
     const data = entry.data;
     const stageMeta = getStageMeta(data.stage);
-    const spriteSrc = getCoralSpritePath(data.stage, data.species, data.spriteVariant, baseUrl);
     return {
       slug,
       title: data.title,
       stage: data.stage,
       stageLabel: stageMeta.label,
       stageTagClass: stageMeta.tagClass,
-      species: data.species,
-      spriteVariant: data.spriteVariant,
-      spriteSrc,
-      posX: data.posX,
-      posY: data.posY,
+      artefact: data.artefact ?? 'monoliths',
+      plaque: data.plaque ?? data.summary,
+      underside: data.underside ?? `Built ${data.plantedDate}.`,
       plantedDate: data.plantedDate,
       summary: data.summary,
       tools: data.tools ?? [],
       githubRepo: data.githubRepo ?? null,
       demoUrl: data.demoUrl ?? null,
+      href: `${baseUrl}projects/${slug}/`,
     };
   })
   .sort((a, b) => stageOrder[a.stage] - stageOrder[b.stage]);
+
+const projects = sortedProjects.map((p, idx) => ({
+  ...p,
+  code: `No. ${String(idx + 1).padStart(2, '0')}`,
+}));
 
 const activeStages = [...STAGES]
   .reverse()
@@ -62,19 +66,44 @@ const notes = noteEntries
     timestamp: Date.parse(entry.data.date) || 0,
     tag: entry.data.tag,
     projectSlug: entry.data.projectSlug ?? null,
+    href: `${baseUrl}notes/${entry.id.replace(/\.md$/, '')}/`,
   }))
-  .sort((a, b) => b.timestamp - a.timestamp);
+  .sort((a, b) => b.timestamp - a.timestamp)
+  .map((n, idx) => ({
+    ...n,
+    code: `Note ${String(idx + 1).padStart(2, '0')}`,
+  }));
 
 const clientPayload = {
   projects: projects.map((p) => ({
     slug: p.slug,
+    code: p.code,
     title: p.title,
     stage: p.stage,
     stageLabel: p.stageLabel,
     stageTagClass: p.stageTagClass,
+    plaque: p.plaque,
+    underside: p.underside,
     summary: p.summary,
     tools: p.tools,
-    href: `${baseUrl}projects/${p.slug}/`,
+    plantedDate: p.plantedDate,
+    href: p.href,
+    kind: 'project',
+  })),
+  notes: notes.slice(0, 3).map((n) => ({
+    slug: n.slug,
+    code: n.code,
+    title: n.title,
+    stage: 'note',
+    stageLabel: n.tag,
+    stageTagClass: 'jm-tag--info',
+    plaque: `Field note filed under ${n.tag}.`,
+    underside: `Published ${n.date}. Shelved beside the project artefacts as a pocket notebook.`,
+    summary: `Field note on ${n.tag.toLowerCase()} (${n.date}). Open the full note to read the write-up.`,
+    tools: [n.tag, 'Field note'],
+    plantedDate: n.date,
+    href: n.href,
+    kind: 'note',
   })),
 };
 ---
@@ -84,23 +113,8 @@ const clientPayload = {
     <SiteHeader name={profile.name} baseUrl={baseUrl} currentPath="home" />
 
     <main id="main" class="jm-home-main">
-      <!-- Centred Hero Coral Reef -->
-      <ReefPane
-        projects={projects.map((p) => ({
-          slug: p.slug,
-          title: p.title,
-          stage: p.stage,
-          stageLabel: p.stageLabel,
-          species: p.species,
-          spriteVariant: p.spriteVariant,
-          posX: p.posX,
-          posY: p.posY,
-          summary: p.summary,
-          tools: p.tools,
-          plantedDate: p.plantedDate,
-        }))}
-        baseUrl={baseUrl}
-      />
+      <!-- Isometric Studio Shelf Hero -->
+      <ShelfHero projects={projects} notes={notes} />
 
       <!-- Selected Projects -->
       <section id="projects" class="jm-chapter jm-container jm-container--wide">
@@ -108,7 +122,7 @@ const clientPayload = {
           <div>
             <h2 class="jm-chapter__title">Selected projects</h2>
             <p class="jm-secondary-text">
-              Click any coral above or card below to read the case study, trade-offs, and lessons.
+              Select any piece on the shelf above or card below to read the case study, trade-offs, and lessons.
             </p>
           </div>
           <span id="projects-count" class="jm-secondary-text jm-num" style="font-size: var(--jm-font-size-xs);">
@@ -147,17 +161,12 @@ const clientPayload = {
               data-stage={p.stage}
             >
               <a
-                href={`${baseUrl}projects/${p.slug}/`}
+                href={p.href}
                 class="jm-reef-card__primary-link"
                 aria-label={`Open case study for ${p.title}`}
               >
                 <span class="jm-reef-card__thumb">
-                  <img
-                    src={p.spriteSrc}
-                    alt=""
-                    class="jm-pixel-sprite"
-                    style="max-height: 44px; max-width: 44px; width: auto; height: auto;"
-                  />
+                  <IsometricArtefact kind={p.artefact} size="thumb" />
                 </span>
                 <span class="jm-reef-card__body">
                   <span class="jm-reef-card__top">
@@ -254,7 +263,7 @@ const clientPayload = {
                   linkedProject.title.trim().toLowerCase() !== n.tag.trim().toLowerCase();
                 return (
                   <a
-                    href={`${baseUrl}notes/${n.slug}/`}
+                    href={n.href}
                     class="jm-note-item"
                     data-note-row={n.slug}
                     data-linked-project={n.projectSlug ?? ''}
@@ -284,146 +293,136 @@ const clientPayload = {
     />
   </div>
 
-  <script id="reef-data" type="application/json" set:html={JSON.stringify(clientPayload)}></script>
+  <script id="shelf-data" type="application/json" set:html={JSON.stringify(clientPayload)}></script>
 
   <script>
-    const rawData = document.getElementById('reef-data')?.textContent || '{}';
+    const rawData = document.getElementById('shelf-data')?.textContent || '{}';
     const DATA = JSON.parse(rawData);
     const PROJECTS = DATA.projects || [];
+    const NOTES = DATA.notes || [];
+    const ALL_ITEMS = [...PROJECTS, ...NOTES];
 
-    let showLabels = true;
     let activeStage = 'all';
-    let hoveredSlug = null;
-    let hideCardTimer = null;
+    let selectedSlug = PROJECTS[0]?.slug || null;
+    let showingUnderside = false;
+    const flapStates = ['CLAIMED', 'IN REV', 'VERIFIED', 'IDLE'];
+    let flapIndex = 0;
 
-    const reefPaneEl = document.getElementById('reef-pane');
-    const captionEl = document.getElementById('reef-caption');
     const emptyEl = document.getElementById('project-empty');
     const countEl = document.getElementById('projects-count');
+    const lampBtn = document.getElementById('shelf-lamp-toggle');
+    const lampStatusEl = document.getElementById('shelf-lamp-status');
 
-    const popoverEl = document.getElementById('reef-hover-card');
-    const popTitleEl = document.getElementById('popover-title');
-    const popStageEl = document.getElementById('popover-stage');
-    const popSummaryEl = document.getElementById('popover-summary');
-    const popToolsEl = document.getElementById('popover-tools');
-    const popLinkEl = document.getElementById('popover-link');
+    const inspStage = document.getElementById('inspector-stage');
+    const inspCode = document.getElementById('inspector-code');
+    const inspDate = document.getElementById('inspector-date');
+    const inspTitle = document.getElementById('inspector-title');
+    const inspSummary = document.getElementById('inspector-summary');
+    const inspTools = document.getElementById('inspector-tools');
+    const inspLink = document.getElementById('inspector-link');
+    const inspStampBox = document.getElementById('inspector-stamp-box');
+    const inspStampLabel = document.getElementById('inspector-stamp-label');
+    const inspStampCode = document.getElementById('inspector-stamp-code');
+    const inspPlaqueText = document.getElementById('inspector-plaque-text');
+    const inspUndersideText = document.getElementById('inspector-underside-text');
+    const inspFlipBtn = document.getElementById('inspector-flip-btn');
 
-    const isTouchDevice = () => window.matchMedia && window.matchMedia('(hover: none)').matches;
-
-    function hydrateNightBackgroundIfDark() {
-      const root = document.documentElement;
-      const attr = root.getAttribute('data-theme');
-      const isDark =
-        attr === 'dark' ||
-        (!attr && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      if (!isDark) return;
-      const nightPicture = document.getElementById('reef-night-picture');
-      if (!nightPicture || nightPicture.getAttribute('data-hydrated') === 'true') return;
-      nightPicture.querySelectorAll('source[data-srcset]').forEach((source) => {
-        const val = source.getAttribute('data-srcset');
-        if (val) source.setAttribute('srcset', val);
-      });
-      const img = nightPicture.querySelector('img[data-src]');
-      if (img) {
-        const val = img.getAttribute('data-src');
-        if (val) img.setAttribute('src', val);
-      }
-      nightPicture.setAttribute('data-hydrated', 'true');
+    function isDarkTheme() {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (attr === 'dark') return true;
+      if (attr === 'light') return false;
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
 
-    hydrateNightBackgroundIfDark();
-    window.addEventListener('reef-theme-change', hydrateNightBackgroundIfDark);
+    function syncLampState() {
+      const dark = isDarkTheme();
+      if (lampBtn) lampBtn.setAttribute('aria-pressed', String(dark));
+      if (lampStatusEl) lampStatusEl.textContent = dark ? 'Lamp on' : 'Lamp off';
+    }
+
+    syncLampState();
+    window.addEventListener('reef-theme-change', syncLampState);
+
+    lampBtn?.addEventListener('click', () => {
+      const headerToggle = document.getElementById('theme-toggle');
+      if (headerToggle) {
+        headerToggle.click();
+      } else {
+        const next = isDarkTheme() ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('reef-theme', next);
+        } catch (_) {}
+        window.dispatchEvent(new CustomEvent('reef-theme-change', { detail: { theme: next } }));
+      }
+      syncLampState();
+    });
+
+    function syncUndersideView() {
+      if (!inspStampBox || !inspPlaqueText || !inspUndersideText || !inspFlipBtn || !inspStampLabel) return;
+      inspStampBox.setAttribute('data-flipped', String(showingUnderside));
+      inspPlaqueText.classList.toggle('is-hidden', showingUnderside);
+      inspUndersideText.classList.toggle('is-hidden', !showingUnderside);
+      inspStampLabel.textContent = showingUnderside ? 'Underside stamp' : 'Shelf plaque';
+      inspFlipBtn.textContent = showingUnderside ? '← Back to plaque' : 'Check underside stamp →';
+      inspFlipBtn.setAttribute('aria-expanded', String(showingUnderside));
+    }
+
+    function selectShelfItem(slug) {
+      const item = ALL_ITEMS.find((entry) => entry.slug === slug);
+      if (!item) return;
+
+      if (slug === 'agent-message-board') {
+        const flap = document.querySelector('[data-flap-display="true"]');
+        if (flap) {
+          flapIndex = (flapIndex + 1) % flapStates.length;
+          flap.textContent = flapStates[flapIndex];
+        }
+      }
+
+      if (slug !== selectedSlug) {
+        showingUnderside = false;
+      }
+      selectedSlug = slug;
+
+      document.querySelectorAll('[data-shelf-item]').forEach((btn) => {
+        const active = btn.getAttribute('data-shelf-item') === slug;
+        btn.classList.toggle('is-selected', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      document.querySelectorAll('[data-shelf-plaque]').forEach((btn) => {
+        const active = btn.getAttribute('data-shelf-plaque') === slug;
+        btn.classList.toggle('is-selected', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      document.querySelectorAll('[data-shelf-note]').forEach((btn) => {
+        const active = btn.getAttribute('data-shelf-note') === slug;
+        btn.classList.toggle('is-selected', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      if (inspStage) {
+        inspStage.className = `jm-tag ${item.stageTagClass || ''}`.trim();
+        inspStage.textContent = item.stageLabel;
+      }
+      if (inspCode) inspCode.textContent = item.code;
+      if (inspDate) inspDate.textContent = item.plantedDate;
+      if (inspTitle) inspTitle.textContent = item.title;
+      if (inspSummary) inspSummary.textContent = item.summary;
+      if (inspTools) inspTools.textContent = (item.tools || []).slice(0, 4).join(', ');
+      if (inspLink) {
+        inspLink.setAttribute('href', item.href);
+        inspLink.textContent = item.kind === 'note' ? 'Read field note →' : 'Open case study →';
+      }
+      if (inspStampCode) inspStampCode.textContent = item.code;
+      if (inspPlaqueText) inspPlaqueText.textContent = `“${item.plaque}”`;
+      if (inspUndersideText) inspUndersideText.textContent = item.underside;
+
+      syncUndersideView();
+    }
 
     function matchesFilters(project) {
       return activeStage === 'all' || project.stage === activeStage;
-    }
-
-    function syncReefHighlight() {
-      document.querySelectorAll('.jm-coral-node').forEach((node) => {
-        const slug = node.getAttribute('data-slug');
-        const project = PROJECTS.find((item) => item.slug === slug);
-        if (!project) return;
-        const matches = matchesFilters(project);
-        const isHov = hoveredSlug === slug;
-        node.classList.toggle('is-highlighted', isHov);
-        const dimForFocus = hoveredSlug && !isHov;
-        node.classList.toggle('is-dimmed', !matches || Boolean(dimForFocus));
-      });
-
-      if (hoveredSlug && captionEl) {
-        const project = PROJECTS.find((item) => item.slug === hoveredSlug);
-        if (project) {
-          captionEl.textContent = `${project.title} · ${project.stageLabel}`;
-        }
-      } else if (captionEl) {
-        const count = PROJECTS.filter(matchesFilters).length;
-        captionEl.textContent =
-          count === PROJECTS.length
-            ? isTouchDevice()
-              ? 'Tap a coral to preview'
-              : 'Hover a coral to preview'
-            : `Showing ${count} of ${PROJECTS.length} corals`;
-      }
-    }
-
-    function positionPopover(node) {
-      if (!popoverEl || !reefPaneEl || !node) return;
-      const stageRect = reefPaneEl.getBoundingClientRect();
-      const nodeRect = node.getBoundingClientRect();
-
-      popoverEl.classList.remove('is-hidden', 'is-below');
-
-      const popWidth = Math.min(310, stageRect.width - 24);
-      popoverEl.style.width = `${popWidth}px`;
-
-      const popRect = popoverEl.getBoundingClientRect();
-      const centerX = nodeRect.left - stageRect.left + nodeRect.width / 2;
-      const clampedLeft = Math.max(
-        12,
-        Math.min(stageRect.width - popWidth - 12, centerX - popWidth / 2)
-      );
-
-      let top = nodeRect.top - stageRect.top - popRect.height - 12;
-      if (top < 12) {
-        top = nodeRect.bottom - stageRect.top + 10;
-        popoverEl.classList.add('is-below');
-      }
-
-      popoverEl.style.left = `${Math.round(clampedLeft)}px`;
-      popoverEl.style.top = `${Math.round(top)}px`;
-    }
-
-    function showHoverCard(slug, node) {
-      const project = PROJECTS.find((p) => p.slug === slug);
-      if (!project || !popoverEl) return;
-
-      clearTimeout(hideCardTimer);
-      hoveredSlug = slug;
-      syncReefHighlight();
-
-      if (popTitleEl) popTitleEl.textContent = project.title;
-      if (popStageEl) {
-        popStageEl.className = `jm-tag ${project.stageTagClass || ''}`.trim();
-        popStageEl.textContent = project.stageLabel;
-      }
-      if (popSummaryEl) popSummaryEl.textContent = project.summary;
-      if (popToolsEl) {
-        popToolsEl.textContent = (project.tools || []).slice(0, 3).join(' · ');
-      }
-      if (popLinkEl) {
-        popLinkEl.setAttribute('href', project.href);
-      }
-
-      positionPopover(node);
-    }
-
-    function scheduleHideHoverCard() {
-      clearTimeout(hideCardTimer);
-      hideCardTimer = setTimeout(() => {
-        hoveredSlug = null;
-        popoverEl?.classList.add('is-hidden');
-        syncReefHighlight();
-      }, 120);
     }
 
     function applyFilters() {
@@ -434,6 +433,12 @@ const clientPayload = {
         const visible = project ? matchesFilters(project) : false;
         row.classList.toggle('is-hidden', !visible);
         if (visible) visibleCount += 1;
+      });
+
+      document.querySelectorAll('[data-shelf-item], [data-shelf-plaque]').forEach((el) => {
+        const stage = el.getAttribute('data-stage');
+        const dimmed = activeStage !== 'all' && stage !== activeStage;
+        el.classList.toggle('is-dimmed', dimmed);
       });
 
       emptyEl?.classList.toggle('is-hidden', visibleCount > 0);
@@ -447,102 +452,42 @@ const clientPayload = {
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
-
-      syncReefHighlight();
     }
 
-    // Bind coral nodes (hover, focus, and touch preview)
-    document.querySelectorAll('.jm-coral-node').forEach((node) => {
-      const slug = node.getAttribute('data-slug');
-      node.addEventListener('mouseenter', () => {
-        if (slug) showHoverCard(slug, node);
-      });
-      node.addEventListener('mouseleave', () => {
-        scheduleHideHoverCard();
-      });
-      node.addEventListener('focus', () => {
-        if (slug) showHoverCard(slug, node);
-      });
-      node.addEventListener('blur', () => {
-        scheduleHideHoverCard();
-      });
-      node.addEventListener('click', (e) => {
-        const isTouchLike = window.matchMedia('(hover: none)').matches;
-        if (isTouchLike && hoveredSlug !== slug && slug) {
-          e.preventDefault();
-          showHoverCard(slug, node);
-        }
+    document.querySelectorAll('[data-shelf-item]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-shelf-item');
+        if (slug) selectShelfItem(slug);
       });
     });
 
-    popoverEl?.addEventListener('mouseenter', () => {
-      clearTimeout(hideCardTimer);
-    });
-    popoverEl?.addEventListener('mouseleave', () => {
-      scheduleHideHoverCard();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !popoverEl?.classList.contains('is-hidden')) {
-        hoveredSlug = null;
-        popoverEl?.classList.add('is-hidden');
-        syncReefHighlight();
-      }
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!(e.target instanceof Element)) return;
-      if (!e.target.closest('.jm-coral-node') && !e.target.closest('#reef-hover-card')) {
-        hoveredSlug = null;
-        popoverEl?.classList.add('is-hidden');
-        syncReefHighlight();
-      }
-    });
-
-    // Bind project cards & note items to highlight matching coral
-    document.querySelectorAll('[data-project-row]').forEach((row) => {
-      const slug = row.getAttribute('data-project-row');
-      row.addEventListener('mouseenter', () => {
-        hoveredSlug = slug;
-        syncReefHighlight();
-      });
-      row.addEventListener('mouseleave', () => {
-        hoveredSlug = null;
-        syncReefHighlight();
+    document.querySelectorAll('[data-shelf-plaque]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-shelf-plaque');
+        if (slug) selectShelfItem(slug);
       });
     });
 
-    document.querySelectorAll('[data-note-row]').forEach((row) => {
-      const linked = row.getAttribute('data-linked-project') || null;
-      row.addEventListener('mouseenter', () => {
-        hoveredSlug = linked;
-        syncReefHighlight();
-      });
-      row.addEventListener('mouseleave', () => {
-        hoveredSlug = null;
-        syncReefHighlight();
+    document.querySelectorAll('[data-shelf-note]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-shelf-note');
+        if (slug) selectShelfItem(slug);
       });
     });
 
-    // Bind stage filters
+    inspFlipBtn?.addEventListener('click', () => {
+      showingUnderside = !showingUnderside;
+      syncUndersideView();
+    });
+
     document.querySelectorAll('[data-stage-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeStage = btn.getAttribute('data-stage-filter') || 'all';
-        hoveredSlug = null;
-        popoverEl?.classList.add('is-hidden');
         applyFilters();
       });
     });
 
-    // Labels toggle
-    const labelsToggle = document.getElementById('labels-toggle');
-    labelsToggle?.addEventListener('click', () => {
-      showLabels = !showLabels;
-      reefPaneEl?.classList.toggle('labels-off', !showLabels);
-      labelsToggle.textContent = showLabels ? 'Hide labels' : 'Show labels';
-      labelsToggle.setAttribute('aria-pressed', String(showLabels));
-    });
-
     applyFilters();
+    if (selectedSlug) selectShelfItem(selectedSlug);
   </script>
 </BaseLayout>

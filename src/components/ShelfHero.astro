@@ -1,0 +1,223 @@
+---
+import profile from '../data/profile.json';
+import IsometricArtefact from './IsometricArtefact.astro';
+import type { ArtefactKind, CoralStage } from '../lib/reef';
+
+export interface ShelfProject {
+  slug: string;
+  code: string;
+  title: string;
+  stage: CoralStage;
+  stageLabel: string;
+  stageTagClass: string;
+  artefact: ArtefactKind;
+  plaque: string;
+  underside: string;
+  summary: string;
+  tools: string[];
+  plantedDate: string;
+  href: string;
+}
+
+export interface ShelfNote {
+  slug: string;
+  code: string;
+  title: string;
+  date: string;
+  tag: string;
+  href: string;
+}
+
+interface Props {
+  projects: ShelfProject[];
+  notes: ShelfNote[];
+}
+
+const { projects, notes } = Astro.props;
+const initial = projects[0];
+const shelfNotes = notes.slice(0, 3);
+const spinePalettes = [
+  { front: 'var(--iso-terra-top)', side: 'var(--iso-terra-dark)', accent: 'var(--iso-cream-top)', h: 112 },
+  { front: 'var(--iso-stone-top)', side: 'var(--iso-stone-right)', accent: 'var(--iso-brass-light)', h: 102 },
+  { front: 'var(--iso-brass-mid)', side: 'var(--iso-brass-dark)', accent: 'var(--iso-cream-top)', h: 92 },
+];
+---
+
+<section id="shelf" class="jm-shelf-hero jm-container jm-container--wide" aria-label="Studio shelf showcase">
+  <div class="jm-shelf-hero__header">
+    <div class="jm-shelf-hero__intro">
+      <h1 class="jm-hero-title">{profile.headline}</h1>
+      <p class="jm-shelf-hero__role">
+        Strategy consultant in London building small web tools and AI experiments on weekends.
+      </p>
+      <p class="jm-shelf-hero__subtitle">
+        Select any isometric piece on the shelf to inspect its plaque, read the maker's mark underneath, or open the full case study.
+      </p>
+      <div class="jm-cluster jm-shelf-hero__actions">
+        <a href="#projects" class="jm-button">Explore projects ↓</a>
+        <a href="#about" class="jm-button jm-button--secondary">About me</a>
+      </div>
+    </div>
+
+    <aside class="jm-shelf-note" aria-label="Current focus">
+      <div class="jm-shelf-note__head">
+        <span class="jm-shelf-note__label">Now</span>
+        <span class="jm-shelf-note__meta jm-num">London</span>
+      </div>
+      <p class="jm-shelf-note__body">{profile.nowLine}</p>
+    </aside>
+  </div>
+
+  <div id="shelf-stage" class="jm-shelf-stage">
+    <div class="jm-shelf-scroll">
+      <div class="jm-shelf-track">
+        <div class="jm-shelf-objects">
+          <!-- Functional Isometric Brass Desk Lamp (synced with site theme) -->
+          <button
+            type="button"
+            id="shelf-lamp-toggle"
+            class="jm-shelf-lamp"
+            aria-label="Toggle studio lamp between light and dark mode"
+            aria-pressed="false"
+            title="Pull lamp chain to toggle light and dark mode"
+          >
+            <svg width="88" height="138" viewBox="0 0 96 148" fill="none" aria-hidden="true">
+              <ellipse cx="44" cy="140" rx="28" ry="7" fill="var(--iso-shadow)" />
+              <polygon points="44,124 72,134 44,144 16,134" fill="var(--iso-stone-top)" />
+              <polygon points="16,134 44,144 44,148 16,138" fill="var(--iso-stone-left)" />
+              <polygon points="44,144 72,134 72,138 44,148" fill="var(--iso-stone-right)" />
+              <path d="M36 132 L36 62 L52 44" stroke="var(--iso-brass-mid)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M35 132 L35 62 L51 44" stroke="var(--iso-brass-light)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="36" cy="62" r="4.5" fill="var(--iso-brass-dark)" />
+              <circle cx="35.5" cy="61.5" r="2" fill="var(--iso-brass-light)" />
+              <polygon points="46,36 80,48 72,66 38,54" fill="var(--iso-stone-left)" />
+              <polygon points="46,36 80,48 74,40 42,29" fill="var(--iso-stone-top)" />
+              <ellipse class="jm-shelf-lamp__bulb" cx="60" cy="59" rx="14" ry="5" transform="rotate(19 60 59)" fill="var(--iso-brass-light)" />
+              <g class="jm-shelf-lamp__chain">
+                <line x1="48" y1="56" x2="48" y2="88" stroke="var(--iso-brass-light)" stroke-width="1.4" stroke-dasharray="2 2" />
+                <circle cx="48" cy="91" r="3.2" fill="var(--iso-brass-mid)" stroke="var(--iso-brass-dark)" stroke-width="1" />
+              </g>
+            </svg>
+            <span id="shelf-lamp-status" class="jm-shelf-lamp__label">Lamp off</span>
+          </button>
+
+          <!-- Project Isometric Sculptures -->
+          <div class="jm-shelf-sculptures" role="group" aria-label="Project sculptures">
+            {projects.map((p, idx) => (
+              <button
+                type="button"
+                class={`jm-shelf-piece${idx === 0 ? ' is-selected' : ''}`}
+                data-shelf-item={p.slug}
+                data-stage={p.stage}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                aria-label={`${p.title} (${p.stageLabel})`}
+              >
+                <IsometricArtefact kind={p.artefact} size="shelf" interactive={true} />
+                <span class="jm-shelf-piece__code jm-num">{p.code}</span>
+              </button>
+            ))}
+          </div>
+
+          <!-- Isometric Pull-Out Field Note Books -->
+          {shelfNotes.length > 0 && (
+            <div class="jm-shelf-books" role="group" aria-label="Field note notebooks">
+              {shelfNotes.map((n, i) => {
+                const pal = spinePalettes[i % spinePalettes.length];
+                return (
+                  <button
+                    type="button"
+                    class="jm-shelf-book"
+                    data-shelf-note={n.slug}
+                    aria-pressed="false"
+                    aria-label={`Field note: ${n.title}`}
+                    title={n.title}
+                  >
+                    <svg width="32" height={pal.h} viewBox={`0 0 34 ${pal.h}`} fill="none" aria-hidden="true">
+                      <polygon points="6,10 22,2 32,6 16,14" fill="var(--iso-cream-top)" />
+                      <polygon points={`6,10 16,14 16,${pal.h - 4} 6,${pal.h - 8}`} fill={pal.front} />
+                      <polygon points={`16,14 32,6 32,${pal.h - 12} 16,${pal.h - 4}`} fill={pal.side} />
+                      <line x1="8" y1="24" x2="14" y2="27" stroke={pal.accent} stroke-width="1.5" />
+                      <line x1="8" y1={pal.h - 20} x2="14" y2={pal.h - 17} stroke={pal.accent} stroke-width="1.5" />
+                    </svg>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <!-- Floating Architectural Isometric Shelf Plank -->
+        <div class="jm-shelf-plank" aria-hidden="true">
+          <svg viewBox="0 0 960 32" preserveAspectRatio="none">
+            <polygon points="16,0 944,0 960,11 0,11" fill="var(--iso-shelf-top)" />
+            <rect x="0" y="11" width="960" height="11" fill="var(--iso-shelf-front)" />
+            <rect x="0" y="11" width="960" height="1.2" fill="var(--iso-brass-mid)" opacity="0.55" />
+            <polygon points="10,22 950,22 938,32 22,32" fill="var(--iso-shadow)" />
+          </svg>
+        </div>
+
+        <!-- Compact Index Plaques Directly Under Shelf -->
+        <div class="jm-shelf-plaques" role="group" aria-label="Shelf index">
+          {projects.map((p, idx) => (
+            <button
+              type="button"
+              class={`jm-shelf-plaque${idx === 0 ? ' is-selected' : ''}`}
+              data-shelf-plaque={p.slug}
+              data-stage={p.stage}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="jm-shelf-plaque__top">
+                <span class="jm-num">{p.code}</span>
+                <span>{p.stageLabel}</span>
+              </span>
+              <span class="jm-shelf-plaque__title">{p.title}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean ui-kit Dossier Inspector & Underside Maker's Mark -->
+    {initial && (
+      <div id="shelf-inspector" class="jm-shelf-inspector" aria-live="polite">
+        <div class="jm-shelf-inspector__main">
+          <div class="jm-shelf-inspector__meta">
+            <span id="inspector-stage" class={`jm-tag ${initial.stageTagClass}`}>{initial.stageLabel}</span>
+            <span id="inspector-code" class="jm-secondary-text jm-num">{initial.code}</span>
+            <span class="jm-secondary-text" aria-hidden="true">·</span>
+            <span id="inspector-date" class="jm-secondary-text jm-num">{initial.plantedDate}</span>
+          </div>
+          <h2 id="inspector-title" class="jm-shelf-inspector__title">{initial.title}</h2>
+          <p id="inspector-summary" class="jm-shelf-inspector__summary">{initial.summary}</p>
+          <div class="jm-shelf-inspector__foot">
+            <span id="inspector-tools" class="jm-secondary-text">{initial.tools.slice(0, 4).join(', ')}</span>
+            <a id="inspector-link" href={initial.href} class="jm-shelf-inspector__link">
+              Open case study →
+            </a>
+          </div>
+        </div>
+
+        <div class="jm-shelf-inspector__plaque">
+          <div class="jm-shelf-stamp" id="inspector-stamp-box" data-flipped="false">
+            <div class="jm-shelf-stamp__head">
+              <span id="inspector-stamp-label" class="jm-shelf-stamp__label">Shelf plaque</span>
+              <span id="inspector-stamp-code" class="jm-secondary-text jm-num">{initial.code}</span>
+            </div>
+            <p id="inspector-plaque-text" class="jm-shelf-stamp__quote">“{initial.plaque}”</p>
+            <p id="inspector-underside-text" class="jm-shelf-stamp__underside is-hidden">
+              {initial.underside}
+            </p>
+            <button
+              type="button"
+              id="inspector-flip-btn"
+              class="jm-button jm-button--ghost jm-shelf-stamp__toggle"
+              aria-expanded="false"
+            >
+              Check underside stamp →
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
