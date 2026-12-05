@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 import {
   applyMaterialTheme,
-  buildDeskLamp,
   buildSculpture,
   createVitrineMaterials,
-  type DeskLampHandle,
   type SculptureHandle,
   type VitrineItemInput,
 } from './vitrine-sculptures';
@@ -14,7 +12,6 @@ export interface VitrineOptions {
   isDark: boolean;
   onSelect: (slug: string | null) => void;
   onPlayFeedback: (slug: string, status: string) => void;
-  onToggleLamp: () => void;
   onHoverChange?: (slug: string | null) => void;
 }
 
@@ -30,17 +27,28 @@ export interface VitrineController {
   destroy(): void;
 }
 
-const TOP_SHELF_Y = 1.04;
-const BOTTOM_SHELF_Y = -1.24;
-const SHELF_WIDTH = 8.4;
+const TOP_SHELF_Y = 1.02;
+const BOTTOM_SHELF_Y = -1.22;
+const SHELF_WIDTH = 8.6;
 const SHELF_DEPTH = 1.92;
 const SHELF_THICKNESS = 0.12;
 
 const BASE_AZIMUTH = 0.42;
 const BASE_ELEVATION = 0.34;
 const CAMERA_DISTANCE = 18;
-const INSPECT_SCALE = 1.75;
 const FLIP_UNDERSIDE_PITCH = THREE.MathUtils.degToRad(122);
+
+function resolveStageBackgroundColor(isDark: boolean): string {
+  try {
+    const raw = getComputedStyle(document.documentElement)
+      .getPropertyValue('--jm-colour-surface-sunken')
+      .trim();
+    if (raw) return raw;
+  } catch {
+    // Fallback if getComputedStyle is unavailable
+  }
+  return isDark ? '#0e1012' : '#eef0f4';
+}
 
 function createContactShadowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -49,9 +57,9 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(64, 64, 10, 64, 64, 60);
-    grad.addColorStop(0, 'rgba(12, 15, 20, 0.38)');
-    grad.addColorStop(0.55, 'rgba(12, 15, 20, 0.16)');
-    grad.addColorStop(1, 'rgba(12, 15, 20, 0)');
+    grad.addColorStop(0, 'rgba(10, 12, 16, 0.38)');
+    grad.addColorStop(0.55, 'rgba(10, 12, 16, 0.14)');
+    grad.addColorStop(1, 'rgba(10, 12, 16, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 128);
   }
@@ -96,14 +104,13 @@ export function createVitrineScene(
   let isDark = options.isDark;
   let activeSlug: string | null = null;
   let hoveredSlug: string | null = null;
-  let hoveredLamp = false;
   let externalHighlightSlug: string | null = null;
   let currentStageFilter = 'all';
   let isDestroyed = false;
 
   // Scene & Renderer
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(isDark ? 0x0e1012 : 0xf5f6f8);
+  scene.background = new THREE.Color(resolveStageBackgroundColor(isDark));
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -113,7 +120,7 @@ export function createVitrineScene(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = isDark ? 1.06 : 1.0;
+  renderer.toneMappingExposure = isDark ? 1.08 : 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.display = 'block';
@@ -131,9 +138,9 @@ export function createVitrineScene(
     const safeH = Math.max(height, 1);
     const aspect = safeW / safeH;
 
-    // Guarantee the entire 2-tier vitrine (~9.8 wide x ~5.2 tall) stays cleanly framed
+    // Guarantee the entire 2-tier vitrine stays cleanly framed
     const minHeight = 5.45;
-    const minWidth = 10.2;
+    const minWidth = 10.4;
     const frustumHeight = Math.max(minHeight, minWidth / aspect);
     const frustumWidth = frustumHeight * aspect;
 
@@ -147,20 +154,20 @@ export function createVitrineScene(
 
   updateCameraFrustum(
     container.clientWidth || 960,
-    container.clientHeight || 560,
+    container.clientHeight || 460,
   );
 
-  // Lighting rig
+  // Neutral gallery lighting rig calibrated for carved obsidian & smoked glass
   const hemiLight = new THREE.HemisphereLight(
-    isDark ? 0x3b4658 : 0xf7f9fc,
-    isDark ? 0x15171b : 0xd9d2c5,
-    isDark ? 0.58 : 1.05,
+    isDark ? 0x4a586e : 0xf7f9fc,
+    isDark ? 0x101318 : 0xd8dde6,
+    isDark ? 0.8 : 1.1,
   );
   scene.add(hemiLight);
 
   const keyLight = new THREE.DirectionalLight(
-    isDark ? 0xbfd0e8 : 0xfffaf0,
-    isDark ? 0.62 : 1.85,
+    isDark ? 0xdce8f8 : 0xffffff,
+    isDark ? 1.45 : 1.9,
   );
   keyLight.position.set(7.5, 12.5, 8.5);
   keyLight.castShadow = true;
@@ -176,11 +183,18 @@ export function createVitrineScene(
   scene.add(keyLight);
 
   const rimLight = new THREE.DirectionalLight(
-    isDark ? 0x6f84a3 : 0xffffff,
-    isDark ? 0.38 : 0.45,
+    isDark ? 0x8fb4e8 : 0xeef4ff,
+    isDark ? 1.2 : 0.75,
   );
   rimLight.position.set(-8, 6, -7);
   scene.add(rimLight);
+
+  const fillLight = new THREE.DirectionalLight(
+    0xdbe6f5,
+    isDark ? 0.5 : 0.3,
+  );
+  fillLight.position.set(-6, 3, 8);
+  scene.add(fillLight);
 
   // Shared PBR material palette
   const palette = createVitrineMaterials(isDark);
@@ -191,18 +205,18 @@ export function createVitrineScene(
   scene.add(vitrineGroup);
 
   const shelfMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x1b1e23 : 0xe8eaee,
+    color: isDark ? 0x181b20 : 0xe2e6ec,
     roughness: 0.84,
-    metalness: 0.04,
+    metalness: 0.05,
   });
   const uprightMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x262b33 : 0x343a44,
+    color: isDark ? 0x272d36 : 0x343a44,
     roughness: 0.72,
     metalness: 0.25,
   });
   const trimMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0xcfa96c : 0xc6a164,
-    roughness: 0.36,
+    color: isDark ? 0x687588 : 0xb0bac8,
+    roughness: 0.34,
     metalness: 0.8,
   });
 
@@ -219,13 +233,13 @@ export function createVitrineScene(
     plank.castShadow = true;
     vitrineGroup.add(plank);
 
-    // Brushed brass front trim strip
-    const brassTrim = new THREE.Mesh(
-      new THREE.BoxGeometry(SHELF_WIDTH + 0.02, 0.028, 0.032),
+    // Anodised silver front trim strip
+    const frontTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(SHELF_WIDTH + 0.02, 0.024, 0.028),
       trimMat,
     );
-    brassTrim.position.set(0, sy - SHELF_THICKNESS * 0.45, SHELF_DEPTH / 2 + 0.01);
-    vitrineGroup.add(brassTrim);
+    frontTrim.position.set(0, sy - SHELF_THICKNESS * 0.45, SHELF_DEPTH / 2 + 0.01);
+    vitrineGroup.add(frontTrim);
 
     // Subtle rear horizontal tie rail
     const backRail = new THREE.Mesh(
@@ -249,7 +263,6 @@ export function createVitrineScene(
     rearPost.castShadow = true;
     vitrineGroup.add(rearPost);
 
-    // Side shelf support arms
     for (const sy of shelfYs) {
       const arm = new THREE.Mesh(
         new THREE.BoxGeometry(0.05, 0.05, SHELF_DEPTH * 0.86),
@@ -259,40 +272,6 @@ export function createVitrineScene(
       vitrineGroup.add(arm);
     }
   }
-
-  // Desk lamp on top-left of upper shelf
-  const deskLamp: DeskLampHandle = buildDeskLamp(palette, isDark);
-  deskLamp.group.position.set(-3.32, TOP_SHELF_Y, 0.04);
-  deskLamp.group.rotation.y = -0.18;
-  scene.add(deskLamp.group);
-
-  // Warm evening studio lights emanating from the desk lamp in dark mode
-  deskLamp.group.updateMatrixWorld(true);
-  const lampWorldPos = deskLamp.lightLocalPosition
-    .clone()
-    .applyMatrix4(deskLamp.group.matrixWorld);
-
-  const lampPointLight = new THREE.PointLight(
-    0xffb86c,
-    isDark ? 9.5 : 0,
-    15,
-    1.55,
-  );
-  lampPointLight.position.copy(lampWorldPos);
-  scene.add(lampPointLight);
-
-  const lampSpotLight = new THREE.SpotLight(
-    0xffbe73,
-    isDark ? 14.5 : 0,
-    17,
-    Math.PI * 0.44,
-    0.72,
-    1.35,
-  );
-  lampSpotLight.position.copy(lampWorldPos);
-  lampSpotLight.target.position.set(0.45, -0.35, 0.25);
-  scene.add(lampSpotLight);
-  scene.add(lampSpotLight.target);
 
   // Contact shadow helper
   const shadowTex = createContactShadowTexture();
@@ -309,7 +288,7 @@ export function createVitrineScene(
     const mat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
-      opacity: isDark ? 0.65 : 0.45,
+      opacity: isDark ? 0.6 : 0.42,
       depthWrite: false,
     });
     const disc = new THREE.Mesh(
@@ -322,46 +301,50 @@ export function createVitrineScene(
     shadowDiscs.set(key, disc);
   };
 
-  addContactShadow('desk-lamp', -3.32, TOP_SHELF_Y, 0.04, 0.56, 0.56);
-
-  // Arrange projects and notes cleanly across the 2 tiers
+  // Arrange projects and notes cleanly across the 2 balanced tiers
   const projectItems = options.items.filter((i) => i.kind === 'project');
   const noteItems = options.items.filter((i) => i.kind === 'note').slice(0, 3);
 
   const sculptures: SculptureHandle[] = [];
   const sculptureMap = new Map<string, SculptureHandle>();
 
-  // Top tier: first 3 project sculptures to the right of the desk lamp
+  // Top tier: first 3 project sculptures centred symmetrically
   const topProjects = projectItems.slice(0, 3);
   const topSlots =
     topProjects.length === 1
-      ? [0.6]
+      ? [0]
       : topProjects.length === 2
-        ? [-0.6, 2.0]
-        : [-1.15, 0.95, 3.05];
+        ? [-1.4, 1.4]
+        : [-2.5, 0, 2.5];
 
   topProjects.forEach((item, idx) => {
     const x = topSlots[idx] ?? 0;
     const homePos = new THREE.Vector3(x, TOP_SHELF_Y, 0.06);
-    const handle = buildSculpture(item, palette, homePos, -0.14 + idx * 0.06);
+    const handle = buildSculpture(item, palette, homePos, -0.1 + idx * 0.06);
     scene.add(handle.group);
     sculptures.push(handle);
     sculptureMap.set(handle.slug, handle);
     addContactShadow(handle.slug, x, TOP_SHELF_Y, 0.06, 0.82, 0.82);
   });
 
-  // Bottom tier: remaining project sculptures on left/centre + up to 3 books on far right
+  // Bottom tier: remaining project sculptures + Field Note folios on far right
   const bottomProjects = projectItems.slice(3);
   const hasBooks = noteItems.length > 0;
-  const bottomStartX = -3.05;
-  const bottomEndX = hasBooks ? 0.95 : 3.05;
+  const bottomSlots =
+    bottomProjects.length === 3 && hasBooks
+      ? [-2.75, -0.45, 1.85]
+      : bottomProjects.map((_, idx) => {
+          const startX = -2.75;
+          const endX = hasBooks ? 1.85 : 2.75;
+          const t =
+            bottomProjects.length <= 1
+              ? 0.5
+              : idx / (bottomProjects.length - 1);
+          return startX + t * (endX - startX);
+        });
 
   bottomProjects.forEach((item, idx) => {
-    const t =
-      bottomProjects.length <= 1
-        ? 0.5
-        : idx / (bottomProjects.length - 1);
-    const x = bottomStartX + t * (bottomEndX - bottomStartX);
+    const x = bottomSlots[idx] ?? 0;
     const homePos = new THREE.Vector3(x, BOTTOM_SHELF_Y, 0.06);
     const handle = buildSculpture(item, palette, homePos, 0.08 - idx * 0.06);
     scene.add(handle.group);
@@ -370,10 +353,10 @@ export function createVitrineScene(
     addContactShadow(handle.slug, x, BOTTOM_SHELF_Y, 0.06, 0.82, 0.82);
   });
 
-  // Field Note hardcover books standing upright on far right of bottom tier
-  const bookStartX = 2.68;
+  // Monochrome studio folios standing upright on far right of bottom tier
+  const bookStartX = 3.25;
   const bookStep = 0.34;
-  const bookYaws = [-0.08, 0.02, 0.09];
+  const bookYaws = [-0.06, 0.02, 0.08];
   noteItems.forEach((item, idx) => {
     const x = bookStartX + idx * bookStep;
     const homePos = new THREE.Vector3(x, BOTTOM_SHELF_Y, 0.08);
@@ -411,10 +394,10 @@ export function createVitrineScene(
   let inspectVelX = 0;
   let isUndersideFlipped = false;
 
-  // Shelf background dim state
+  // Shelf background opacity fade state
   let shelfOpacity = 1;
 
-  // Per-sculpture smooth transition state
+  // Per-sculpture smooth hover elevation
   const hoverElevations = new Map<string, number>();
   for (const s of sculptures) {
     hoverElevations.set(s.slug, 0);
@@ -438,7 +421,6 @@ export function createVitrineScene(
   const applyDimmingState = (): void => {
     const inspecting = Boolean(activeSlug);
     vitrineGroup.visible = !inspecting;
-    deskLamp.group.visible = !inspecting;
     for (const s of sculptures) {
       if (activeSlug) {
         s.group.visible = s.slug === activeSlug;
@@ -454,25 +436,26 @@ export function createVitrineScene(
   };
 
   const applyThemeVisuals = (): void => {
-    scene.background = new THREE.Color(isDark ? 0x0e1012 : 0xf5f6f8);
+    scene.background = new THREE.Color(resolveStageBackgroundColor(isDark));
     renderer.toneMappingExposure = isDark ? 1.08 : 1.0;
 
-    hemiLight.color.setHex(isDark ? 0x3b4658 : 0xf7f9fc);
-    hemiLight.groundColor.setHex(isDark ? 0x15171b : 0xd9d2c5);
-    hemiLight.intensity = isDark ? 0.58 : 1.05;
+    hemiLight.color.setHex(isDark ? 0x4a586e : 0xf7f9fc);
+    hemiLight.groundColor.setHex(isDark ? 0x101318 : 0xd8dde6);
+    hemiLight.intensity = isDark ? 0.8 : 1.1;
 
-    keyLight.color.setHex(isDark ? 0xbfd0e8 : 0xfffaf0);
-    keyLight.intensity = isDark ? 0.62 : 1.85;
+    keyLight.color.setHex(isDark ? 0xdce8f8 : 0xffffff);
+    keyLight.intensity = isDark ? 1.45 : 1.9;
 
-    rimLight.color.setHex(isDark ? 0x6f84a3 : 0xffffff);
-    rimLight.intensity = isDark ? 0.38 : 0.45;
+    rimLight.color.setHex(isDark ? 0x8fb4e8 : 0xeef4ff);
+    rimLight.intensity = isDark ? 1.2 : 0.75;
 
-    shelfMat.color.setHex(isDark ? 0x1b1e23 : 0xe8eaee);
-    uprightMat.color.setHex(isDark ? 0x262b33 : 0x343a44);
-    trimMat.color.setHex(isDark ? 0xcfa96c : 0xc6a164);
+    fillLight.intensity = isDark ? 0.5 : 0.3;
+
+    shelfMat.color.setHex(isDark ? 0x181b20 : 0xe2e6ec);
+    uprightMat.color.setHex(isDark ? 0x272d36 : 0x343a44);
+    trimMat.color.setHex(isDark ? 0x687588 : 0xb0bac8);
 
     applyMaterialTheme(palette, isDark);
-    deskLamp.syncTheme(isDark);
     for (const s of sculptures) {
       s.syncTheme(isDark);
     }
@@ -493,43 +476,36 @@ export function createVitrineScene(
     pointerNdc.y = -((clientY - rect.top) / h) * 2 + 1;
   };
 
-  const resolveHit = (
-    clientX: number,
-    clientY: number,
-  ): { slug: string | null; isLamp: boolean } => {
+  const resolveHit = (clientX: number, clientY: number): string | null => {
     updatePointerNdc(clientX, clientY);
     raycaster.setFromCamera(pointerNdc, camera);
 
-    const targets: THREE.Object3D[] = [deskLamp.group];
+    const targets: THREE.Object3D[] = [];
     for (const s of sculptures) {
-      targets.push(s.group);
+      if (s.group.visible) targets.push(s.group);
     }
 
     const hits = raycaster.intersectObjects(targets, true);
     for (const hit of hits) {
       let cur: THREE.Object3D | null = hit.object;
       while (cur) {
-        if (cur.userData?.isDeskLamp) {
-          return { slug: null, isLamp: true };
-        }
         if (typeof cur.userData?.slug === 'string') {
-          return { slug: cur.userData.slug, isLamp: false };
+          return cur.userData.slug;
         }
         cur = cur.parent;
       }
     }
-    return { slug: null, isLamp: false };
+    return null;
   };
 
-  const setHovered = (slug: string | null, isLamp: boolean): void => {
-    hoveredLamp = isLamp;
+  const setHovered = (slug: string | null): void => {
     if (hoveredSlug !== slug) {
       hoveredSlug = slug;
       options.onHoverChange?.(slug);
     }
     if (activeSlug) {
-      container.style.cursor = isPointerDown ? 'grabbing' : 'grab';
-    } else if (slug || isLamp) {
+      container.style.cursor = isPointerDown ? 'grabbing' : slug ? 'pointer' : 'grab';
+    } else if (slug) {
       container.style.cursor = 'pointer';
     } else {
       container.style.cursor = isPointerDown ? 'grabbing' : 'grab';
@@ -599,9 +575,9 @@ export function createVitrineScene(
       return;
     }
 
-    if (!activeSlug && e.pointerType === 'mouse') {
-      const hit = resolveHit(e.clientX, e.clientY);
-      setHovered(hit.slug, hit.isLamp);
+    if (e.pointerType === 'mouse') {
+      const hitSlug = resolveHit(e.clientX, e.clientY);
+      setHovered(hitSlug);
     }
   };
 
@@ -619,33 +595,29 @@ export function createVitrineScene(
     const wasClick = dragDistance < 6;
 
     if (wasClick) {
+      const hitSlug = resolveHit(e.clientX, e.clientY);
       if (activeSlug) {
-        controller.playActive();
-      } else {
-        const hit = resolveHit(e.clientX, e.clientY);
-        if (hit.isLamp) {
-          deskLamp.pullChain();
-          options.onToggleLamp();
-        } else if (hit.slug) {
-          controller.inspect(hit.slug);
-          options.onSelect(hit.slug);
+        if (hitSlug === activeSlug) {
+          controller.playActive();
+        } else if (!hitSlug) {
+          controller.returnToShelf();
+          options.onSelect(null);
         }
+      } else if (hitSlug) {
+        controller.inspect(hitSlug);
+        options.onSelect(hitSlug);
       }
     }
 
-    if (activeSlug) {
-      container.style.cursor = 'grab';
-    } else {
-      const hit = resolveHit(e.clientX, e.clientY);
-      setHovered(hit.slug, hit.isLamp);
-    }
+    const hoverSlug = resolveHit(e.clientX, e.clientY);
+    setHovered(hoverSlug);
   };
 
   const onPointerLeave = (): void => {
     if (!isPointerDown && !activeSlug) {
       parallaxX = 0;
       parallaxY = 0;
-      setHovered(null, false);
+      setHovered(null);
     }
   };
 
@@ -679,7 +651,7 @@ export function createVitrineScene(
       inspectVelY = 0;
       container.style.touchAction = 'none';
       container.style.cursor = 'grab';
-      setHovered(null, false);
+      setHovered(null);
       applyDimmingState();
     },
 
@@ -710,8 +682,8 @@ export function createVitrineScene(
       inspectVelY = 0;
       targetInspectRotX = isUndersideFlipped ? FLIP_UNDERSIDE_PITCH : 0.12;
       if (isUndersideFlipped) {
-        // Square up Y slightly so the engraved underside plate reads straight on
-        targetInspectRotY = Math.round(targetInspectRotY / (Math.PI * 2)) * Math.PI * 2;
+        targetInspectRotY =
+          Math.round(targetInspectRotY / (Math.PI * 2)) * Math.PI * 2;
       }
     },
 
@@ -797,24 +769,8 @@ export function createVitrineScene(
     camera.lookAt(cameraTarget);
     camera.updateMatrixWorld();
 
-    // Lamp light smooth theme transition
-    const lampEase = 1 - Math.exp(-dt * 6);
-    const targetPointIntensity = isDark ? 9.5 : 0;
-    const targetSpotIntensity = isDark ? 14.5 : 0;
-    lampPointLight.intensity +=
-      (targetPointIntensity - lampPointLight.intensity) * lampEase;
-    lampSpotLight.intensity +=
-      (targetSpotIntensity - lampSpotLight.intensity) * lampEase;
-
-    deskLamp.update(dt, elapsed);
-
-    // Subtle lamp hover bounce
-    const targetLampY = hoveredLamp && !activeSlug ? TOP_SHELF_Y + 0.05 : TOP_SHELF_Y;
-    deskLamp.group.position.y +=
-      (targetLampY - deskLamp.group.position.y) * (1 - Math.exp(-dt * 12));
-
-    // Recede shelf architecture smoothly during inspect mode
-    const targetShelfOpacity = activeSlug ? 0.22 : 1;
+    // Smoothly fade shelf architecture during inspect mode
+    const targetShelfOpacity = activeSlug ? 0.16 : 1;
     shelfOpacity += (targetShelfOpacity - shelfOpacity) * (1 - Math.exp(-dt * 8));
     const shelfTransparent = shelfOpacity < 0.99;
     for (const mat of architectureMaterials) {
@@ -826,9 +782,9 @@ export function createVitrineScene(
     // Update contact shadow discs
     for (const [key, disc] of shadowDiscs.entries()) {
       const mat = disc.material as THREE.MeshBasicMaterial;
-      const baseAlpha = isDark ? 0.65 : 0.45;
+      const baseAlpha = isDark ? 0.6 : 0.42;
       const targetAlpha =
-        key === activeSlug ? 0 : activeSlug ? baseAlpha * 0.2 : baseAlpha;
+        key === activeSlug ? 0 : activeSlug ? 0 : baseAlpha;
       mat.opacity += (targetAlpha - mat.opacity) * (1 - Math.exp(-dt * 9));
     }
 
@@ -846,15 +802,18 @@ export function createVitrineScene(
       inspectRotX += (targetInspectRotX - inspectRotX) * rotEase;
     }
 
-    // Extract camera basis vectors for intuitive screen-space 360° inspection
+    // Extract camera basis vectors for intuitive screen-space 360-degree inspection
     camera.getWorldDirection(tmpCamForward);
     tmpCamRight.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
     tmpCamUp.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
 
-    // Place inspected sculpture squarely in front of the vitrine at viewport centre
+    // Desktop split-spotlight: frame sculpture on the open left (~58%) when >= 820px wide
+    const wideLayout = container.clientWidth >= 820;
+    const activeScale = wideLayout ? 1.72 : 1.56;
     tmpWorldCenter
       .copy(cameraTarget)
-      .addScaledVector(tmpCamForward, -5.2);
+      .addScaledVector(tmpCamForward, -5.2)
+      .addScaledVector(tmpCamRight, wideLayout ? -2.0 : 0);
 
     // Update every sculpture's mechanism, fade, and shelf/inspect transform
     const moveEase = 1 - Math.exp(-dt * 8.5);
@@ -868,20 +827,19 @@ export function createVitrineScene(
         (s.slug === hoveredSlug || s.slug === externalHighlightSlug);
 
       const curHover = hoverElevations.get(s.slug) ?? 0;
-      const nextHover = curHover + ((isHighlighted ? 0.095 : 0) - curHover) * (1 - Math.exp(-dt * 12));
+      const nextHover =
+        curHover + ((isHighlighted ? 0.095 : 0) - curHover) * (1 - Math.exp(-dt * 12));
       hoverElevations.set(s.slug, nextHover);
 
       if (isActive) {
-        // Screen-space pitch around -camRight (so positive X reveals the underside plate)
-        // combined with world-vertical spin around Y
         tmpQuatX.setFromAxisAngle(tmpCamRight, -inspectRotX);
         tmpQuatY.setFromAxisAngle(tmpCamUp, inspectRotY);
         tmpTargetQuat.copy(tmpQuatX).multiply(tmpQuatY);
 
         tmpLocalCenter.set(0, s.kind === 'note' ? 0.46 : 0.54, 0);
-        tmpLocalCenter.multiplyScalar(INSPECT_SCALE).applyQuaternion(tmpTargetQuat);
+        tmpLocalCenter.multiplyScalar(activeScale).applyQuaternion(tmpTargetQuat);
         tmpTargetPos.copy(tmpWorldCenter).sub(tmpLocalCenter);
-        tmpTargetScale.setScalar(INSPECT_SCALE);
+        tmpTargetScale.setScalar(activeScale);
       } else {
         tmpTargetPos.copy(s.homePosition);
         tmpTargetPos.y += nextHover;

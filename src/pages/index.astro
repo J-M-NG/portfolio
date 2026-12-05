@@ -46,17 +46,19 @@ const sortedProjects = projectEntries
       stageLabel: stageMeta.label,
       stageTagClass: stageMeta.tagClass,
       artefact: data.artefact ?? 'monoliths',
+      order: data.order ?? 99,
       plaque: data.plaque ?? data.summary,
       underside: data.underside ?? `Built ${data.plantedDate}.`,
       plantedDate: data.plantedDate,
       summary: data.summary,
+      leadTakeaway: data.takeaways?.[0] ?? null,
       tools: data.tools ?? [],
       githubRepo: data.githubRepo ?? null,
       demoUrl: data.demoUrl ?? null,
       href: `${baseUrl}projects/${slug}/`,
     };
   })
-  .sort((a, b) => stageOrder[a.stage] - stageOrder[b.stage]);
+  .sort((a, b) => a.order - b.order || stageOrder[a.stage] - stageOrder[b.stage]);
 
 const projects = sortedProjects.map((p, idx) => ({
   ...p,
@@ -121,8 +123,8 @@ const clientPayload = {
     stageTagClass: 'jm-tag--info',
     artefact: 'book',
     bookIndex: idx,
-    plaque: `Pocket notebook filed under ${n.tag}.`,
-    underside: `Published ${n.date}. Pulled from the right-hand field note stack on the shelf.`,
+    plaque: `Pocket folio filed under ${n.tag}.`,
+    underside: `Published ${n.date}. Shelved beside the obsidian artefacts as a studio folio.`,
     summary: n.excerpt,
     tools: [n.tag, 'Field note'],
     plantedDate: n.date,
@@ -137,8 +139,8 @@ const clientPayload = {
     <SiteHeader name={profile.name} baseUrl={baseUrl} currentPath="home" />
 
     <main id="main" class="jm-home-main">
-      <!-- Interactive 3D Isometric Studio Shelf -->
-      <ShelfHero projects={projects} notes={notes} activeStages={activeStages} />
+      <!-- Unboxed Carved-Obsidian 3D Studio Vitrine -->
+      <ShelfHero projects={projects} notes={notes} />
 
       <!-- Selected Projects -->
       <section id="projects" class="jm-chapter jm-container jm-container--wide">
@@ -146,7 +148,7 @@ const clientPayload = {
           <div>
             <h2 class="jm-chapter__title">Selected projects</h2>
             <p class="jm-secondary-text">
-              Inspect any sculpture on the shelf above or open a card below to read the case study, trade-offs, and lessons.
+              Inspect any obsidian artefact above or open a card below for architecture decisions, trade-offs, and lessons.
             </p>
           </div>
           <span id="projects-count" class="jm-secondary-text jm-num" style="font-size: var(--jm-font-size-xs);">
@@ -206,39 +208,47 @@ const clientPayload = {
                     <span class="jm-project-card__arrow" aria-hidden="true">→</span>
                   </span>
                   <span class="jm-project-card__desc">{p.summary}</span>
-                </span>
-              </a>
-              {(p.tools.length > 0 || p.demoUrl || p.githubRepo) && (
-                <div class="jm-project-card__footer">
-                  <span class="jm-project-card__meta">
-                    {p.tools.slice(0, 3).join(', ')}
-                  </span>
-                  {(p.demoUrl || p.githubRepo) && (
-                    <span class="jm-project-card__links">
-                      {p.demoUrl && (
-                        <a
-                          href={p.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="jm-project-card__link"
-                        >
-                          Live site ↗
-                        </a>
-                      )}
-                      {p.githubRepo && (
-                        <a
-                          href={`https://github.com/${p.githubRepo}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="jm-project-card__link"
-                        >
-                          GitHub ↗
-                        </a>
-                      )}
+                  {p.leadTakeaway && (
+                    <span class="jm-project-card__takeaway">
+                      <span class="jm-project-card__takeaway-label">Lesson:</span> {p.leadTakeaway}
                     </span>
                   )}
-                </div>
-              )}
+                </span>
+              </a>
+              <div class="jm-project-card__footer">
+                <span class="jm-project-card__meta">
+                  {p.tools.slice(0, 3).join(', ')}
+                </span>
+                <span class="jm-project-card__links">
+                  <button
+                    type="button"
+                    class="jm-project-card__link jm-project-card__inspect-btn"
+                    data-card-inspect={p.slug}
+                  >
+                    Inspect 3D ↑
+                  </button>
+                  {p.demoUrl && (
+                    <a
+                      href={p.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="jm-project-card__link"
+                    >
+                      Live site ↗
+                    </a>
+                  )}
+                  {p.githubRepo && (
+                    <a
+                      href={`https://github.com/${p.githubRepo}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="jm-project-card__link"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
+                </span>
+              </div>
             </article>
           ))}
         </div>
@@ -261,6 +271,10 @@ const clientPayload = {
               <div class="jm-summary-list__row">
                 <dt>Now</dt>
                 <dd>{profile.nowLine}</dd>
+              </div>
+              <div class="jm-summary-list__row">
+                <dt>Off the clock</dt>
+                <dd>{profile.offTheClock}</dd>
               </div>
             </dl>
           </div>
@@ -325,7 +339,7 @@ const clientPayload = {
   <script id="shelf-data" type="application/json" set:html={JSON.stringify(clientPayload)}></script>
 
   <script>
-    import { createVitrineScene, type VitrineController } from '../lib/vitrine-scene';
+    import type { VitrineController } from '../lib/vitrine-scene';
     import type { VitrineItemInput } from '../lib/vitrine-sculptures';
 
     const rawData = document.getElementById('shelf-data')?.textContent || '{}';
@@ -336,20 +350,19 @@ const clientPayload = {
 
     let activeStage = 'all';
     let inspectedSlug: string | null = null;
-    let selectedSlug: string | null = PROJECTS[0]?.slug || null;
     let showingUnderside = false;
     let vitrine: VitrineController | null = null;
+    let isFallbackMode = false;
 
     const stageEl = document.getElementById('shelf-stage');
+    const shelfSectionEl = document.getElementById('shelf');
     const canvasHost = document.getElementById('vitrine-canvas-host');
     const fallbackEl = document.getElementById('vitrine-fallback');
     const hoverLabelEl = document.getElementById('vitrine-hover-label');
-    const inspectBarEl = document.getElementById('vitrine-inspect-bar');
-    const statusNoteEl = document.getElementById('shelf-status-note');
-    const lampBtn = document.getElementById('vitrine-lamp-btn');
+    const inspectCardEl = document.getElementById('vitrine-inspect-card');
+
     const playBtn = document.getElementById('vitrine-play-btn');
     const flipBtn = document.getElementById('vitrine-flip-btn');
-    const resetBtn = document.getElementById('vitrine-reset-btn');
     const returnBtn = document.getElementById('vitrine-return-btn');
 
     const emptyEl = document.getElementById('project-empty');
@@ -363,12 +376,9 @@ const clientPayload = {
     const inspSummary = document.getElementById('inspector-summary');
     const inspTools = document.getElementById('inspector-tools');
     const inspLink = document.getElementById('inspector-link');
-    const inspStampBox = document.getElementById('inspector-stamp-box');
     const inspStampLabel = document.getElementById('inspector-stamp-label');
-    const inspStampCode = document.getElementById('inspector-stamp-code');
     const inspPlaqueText = document.getElementById('inspector-plaque-text');
     const inspUndersideText = document.getElementById('inspector-underside-text');
-    const inspFlipBtn = document.getElementById('inspector-flip-btn');
 
     function isDarkTheme(): boolean {
       const attr = document.documentElement.getAttribute('data-theme');
@@ -377,37 +387,11 @@ const clientPayload = {
       return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
 
-    function toggleThemeFromShelf() {
-      const headerToggle = document.getElementById('theme-toggle');
-      if (headerToggle) {
-        headerToggle.click();
-      } else {
-        const next = isDarkTheme() ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try {
-          localStorage.setItem('portfolio-theme', next);
-        } catch (_) {}
-        window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: next } }));
-      }
-    }
-
-    function syncThemeUI() {
-      const dark = isDarkTheme();
-      if (lampBtn) {
-        lampBtn.textContent = dark ? 'Desk lamp: On' : 'Desk lamp: Off';
-        lampBtn.setAttribute('aria-pressed', String(dark));
-      }
-      vitrine?.setTheme(dark);
-    }
-
     function syncUndersideUI() {
-      if (inspStampBox) inspStampBox.setAttribute('data-flipped', String(showingUnderside));
       inspPlaqueText?.classList.toggle('is-hidden', showingUnderside);
       inspUndersideText?.classList.toggle('is-hidden', !showingUnderside);
-      if (inspStampLabel) inspStampLabel.textContent = showingUnderside ? 'Underside stamp' : 'Shelf plaque';
-      if (inspFlipBtn) {
-        inspFlipBtn.textContent = showingUnderside ? '← Back to plaque' : 'Read underside stamp →';
-        inspFlipBtn.setAttribute('aria-expanded', String(showingUnderside));
+      if (inspStampLabel) {
+        inspStampLabel.textContent = showingUnderside ? 'Underside stamp' : 'Shelf plaque';
       }
       if (flipBtn) {
         flipBtn.textContent = showingUnderside ? 'Set upright' : 'Flip underside';
@@ -415,14 +399,9 @@ const clientPayload = {
       }
     }
 
-    function updateInspector(slug: string, microFeedback = '') {
+    function populateSpecimenCard(slug: string, microFeedback = '') {
       const item = ALL_ITEMS.find((entry: any) => entry.slug === slug);
       if (!item) return;
-
-      if (slug !== selectedSlug) {
-        showingUnderside = false;
-      }
-      selectedSlug = slug;
 
       if (inspStage) {
         inspStage.className = `jm-tag ${item.stageTagClass || ''}`.trim();
@@ -430,7 +409,7 @@ const clientPayload = {
       }
       if (inspCode) inspCode.textContent = item.code;
       if (inspDate) inspDate.textContent = item.plantedDate;
-      if (inspMicro) inspMicro.textContent = microFeedback ? `· ${microFeedback}` : '';
+      if (inspMicro) inspMicro.textContent = microFeedback;
       if (inspTitle) inspTitle.textContent = item.title;
       if (inspSummary) inspSummary.textContent = item.summary;
       if (inspTools) inspTools.textContent = (item.tools || []).slice(0, 4).join(', ');
@@ -438,15 +417,9 @@ const clientPayload = {
         inspLink.setAttribute('href', item.href);
         inspLink.textContent = item.kind === 'note' ? 'Read field note →' : 'Open case study →';
       }
-      if (inspStampCode) inspStampCode.textContent = item.code;
       if (inspPlaqueText) inspPlaqueText.textContent = `“${item.plaque}”`;
       if (inspUndersideText) inspUndersideText.textContent = item.underside;
 
-      document.querySelectorAll('[data-quick-inspect]').forEach((btn) => {
-        const active = btn.getAttribute('data-quick-inspect') === (inspectedSlug || slug);
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
       document.querySelectorAll('[data-fallback-item]').forEach((btn) => {
         const active = btn.getAttribute('data-fallback-item') === slug;
         btn.classList.toggle('is-selected', active);
@@ -456,24 +429,39 @@ const clientPayload = {
       syncUndersideUI();
     }
 
-    function syncInspectMode(slug: string | null) {
+    function openInspectCard(slug: string | null) {
+      if (slug !== inspectedSlug) {
+        showingUnderside = false;
+      }
       inspectedSlug = slug;
       const inspecting = Boolean(slug);
+
       stageEl?.setAttribute('data-mode', inspecting ? 'inspect' : 'shelf');
-      inspectBarEl?.classList.toggle('is-hidden', !inspecting);
-      if (inspecting) {
-        hoverLabelEl?.classList.add('is-hidden');
-        if (statusNoteEl) {
-          statusNoteEl.textContent = 'Drag to rotate 360° · Tap piece or Play to interact · Esc to return';
-        }
-        if (slug) updateInspector(slug);
+      inspectCardEl?.classList.toggle('is-hidden', !inspecting);
+      if (playBtn) playBtn.classList.toggle('is-hidden', isFallbackMode);
+
+      if (hoverLabelEl) {
+        hoverLabelEl.classList.toggle('is-hidden', inspecting || isFallbackMode);
+      }
+
+      if (slug) {
+        populateSpecimenCard(slug);
       } else {
         showingUnderside = false;
         syncUndersideUI();
-        if (statusNoteEl) {
-          statusNoteEl.textContent = 'Drag to look around · Click any sculpture to inspect';
-        }
       }
+    }
+
+    function inspectSlug(slug: string) {
+      if (vitrine) {
+        vitrine.inspect(slug);
+      }
+      openInspectCard(slug);
+    }
+
+    function returnToShelf() {
+      vitrine?.returnToShelf();
+      openInspectCard(null);
     }
 
     function matchesFilters(project: any) {
@@ -490,7 +478,7 @@ const clientPayload = {
         if (visible) visibleCount += 1;
       });
 
-      document.querySelectorAll('[data-quick-inspect][data-stage], [data-fallback-item][data-stage]').forEach((el) => {
+      document.querySelectorAll('[data-fallback-item][data-stage]').forEach((el) => {
         const stage = el.getAttribute('data-stage');
         const dimmed = activeStage !== 'all' && stage !== activeStage;
         el.classList.toggle('is-dimmed', dimmed);
@@ -512,19 +500,26 @@ const clientPayload = {
     }
 
     function showStaticFallback() {
+      isFallbackMode = true;
       canvasHost?.classList.add('is-hidden');
+      hoverLabelEl?.classList.add('is-hidden');
       fallbackEl?.classList.remove('is-hidden');
-      if (statusNoteEl) {
-        statusNoteEl.textContent = 'Select any isometric piece to inspect its dossier';
-      }
+      document.querySelectorAll('[data-card-inspect]').forEach((btn) => {
+        btn.textContent = 'Inspect ↑';
+      });
     }
 
-    // Mount Three.js orthographic 3D vitrine (with automatic reduced-motion / WebGL fallback)
-    const prefersReducedMotion =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    async function mountVitrine() {
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (canvasHost && !prefersReducedMotion) {
+      if (!canvasHost || prefersReducedMotion) {
+        showStaticFallback();
+        return;
+      }
+
       try {
+        const { createVitrineScene } = await import('../lib/vitrine-scene');
         const vitrineItems: VitrineItemInput[] = ALL_ITEMS.map((item: any) => ({
           slug: item.slug,
           code: item.code,
@@ -541,49 +536,33 @@ const clientPayload = {
           items: vitrineItems,
           isDark: isDarkTheme(),
           onSelect: (slug) => {
-            syncInspectMode(slug);
+            openInspectCard(slug);
           },
           onPlayFeedback: (slug, status) => {
-            updateInspector(slug, status);
-          },
-          onToggleLamp: () => {
-            toggleThemeFromShelf();
+            populateSpecimenCard(slug, status);
           },
           onHoverChange: (slug) => {
-            if (!hoverLabelEl || inspectedSlug) {
-              hoverLabelEl?.classList.add('is-hidden');
-              return;
-            }
+            if (!hoverLabelEl || inspectedSlug || isFallbackMode) return;
             if (!slug) {
-              hoverLabelEl.classList.add('is-hidden');
-              return;
-            }
-            if (slug === '__lamp__') {
-              hoverLabelEl.textContent = isDarkTheme()
-                ? 'Brass desk lamp · Click to turn off'
-                : 'Brass desk lamp · Click to turn on';
-              hoverLabelEl.classList.remove('is-hidden');
+              hoverLabelEl.textContent = `${PROJECTS.length} obsidian artefacts · Click any piece to inspect`;
               return;
             }
             const item = ALL_ITEMS.find((entry: any) => entry.slug === slug);
             if (item) {
               hoverLabelEl.textContent = `${item.title} · ${item.stageLabel} · Click to inspect`;
-              hoverLabelEl.classList.remove('is-hidden');
             }
           },
         });
+        vitrine.setStageFilter(activeStage);
       } catch (_) {
         showStaticFallback();
       }
-    } else {
-      showStaticFallback();
     }
 
-    // Inspect toolbar controls
     playBtn?.addEventListener('click', () => {
       if (!vitrine || !inspectedSlug) return;
       const status = vitrine.playActive();
-      if (status) updateInspector(inspectedSlug, status);
+      if (status) populateSpecimenCard(inspectedSlug, status);
     });
 
     flipBtn?.addEventListener('click', () => {
@@ -592,61 +571,39 @@ const clientPayload = {
       syncUndersideUI();
     });
 
-    resetBtn?.addEventListener('click', () => {
-      showingUnderside = false;
-      vitrine?.resetRotation();
-      syncUndersideUI();
-    });
-
     returnBtn?.addEventListener('click', () => {
-      vitrine?.returnToShelf();
-      syncInspectMode(null);
+      returnToShelf();
     });
 
-    inspFlipBtn?.addEventListener('click', () => {
-      showingUnderside = !showingUnderside;
-      if (inspectedSlug) vitrine?.flipUnderside();
-      syncUndersideUI();
-    });
-
-    lampBtn?.addEventListener('click', () => {
-      toggleThemeFromShelf();
-    });
-
-    // Quick-select chips
-    document.querySelectorAll('[data-quick-inspect]').forEach((btn) => {
+    document.querySelectorAll('[data-a11y-inspect]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const slug = btn.getAttribute('data-quick-inspect');
-        if (!slug) return;
-        if (vitrine) {
-          if (inspectedSlug === slug) {
-            vitrine.returnToShelf();
-            syncInspectMode(null);
-          } else {
-            vitrine.inspect(slug);
-            syncInspectMode(slug);
-          }
-        } else {
-          updateInspector(slug);
-        }
+        const slug = btn.getAttribute('data-a11y-inspect');
+        if (slug) inspectSlug(slug);
       });
     });
 
-    // Static fallback item buttons
     document.querySelectorAll('[data-fallback-item]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slug = btn.getAttribute('data-fallback-item');
-        if (slug) updateInspector(slug);
+        if (slug) openInspectCard(slug);
       });
     });
 
-    // Two-way highlight: hovering a project card below highlights its sculpture on the 3D shelf
+    document.querySelectorAll('[data-card-inspect]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-card-inspect');
+        if (!slug) return;
+        shelfSectionEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        inspectSlug(slug);
+      });
+    });
+
+    // Two-way highlight: hovering a project card highlights its sculpture on the 3D shelf
     document.querySelectorAll('[data-project-row]').forEach((row) => {
       const slug = row.getAttribute('data-project-row');
       row.addEventListener('mouseenter', () => {
         if (!inspectedSlug && slug) {
           vitrine?.highlightSlug(slug);
-          updateInspector(slug);
         }
       });
       row.addEventListener('mouseleave', () => {
@@ -654,7 +611,6 @@ const clientPayload = {
       });
     });
 
-    // Stage filters
     document.querySelectorAll('[data-stage-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeStage = btn.getAttribute('data-stage-filter') || 'all';
@@ -662,19 +618,18 @@ const clientPayload = {
       });
     });
 
-    // Escape key returns from 3D inspect mode to shelf
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && inspectedSlug) {
-        vitrine?.returnToShelf();
-        syncInspectMode(null);
+        returnToShelf();
       }
     });
 
-    window.addEventListener('portfolio-theme-change', syncThemeUI);
+    window.addEventListener('portfolio-theme-change', () => {
+      vitrine?.setTheme(isDarkTheme());
+    });
     window.addEventListener('beforeunload', () => vitrine?.destroy());
 
-    syncThemeUI();
     applyFilters();
-    if (selectedSlug) updateInspector(selectedSlug);
+    void mountVitrine();
   </script>
 </BaseLayout>

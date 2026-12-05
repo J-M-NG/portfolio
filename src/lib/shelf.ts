@@ -1,5 +1,5 @@
 export type ProjectStage = 'idea' | 'prototype' | 'mvp' | 'live';
-export type ArtefactKind = 'monoliths' | 'arch' | 'compass' | 'dispatch' | 'scales' | 'prism';
+export type ArtefactKind = 'monoliths' | 'layers' | 'tiles' | 'dispatch' | 'prism' | 'arena';
 
 export interface StageMeta {
   id: ProjectStage;

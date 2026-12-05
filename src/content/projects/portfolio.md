@@ -1,16 +1,17 @@
 ---
 title: "Portfolio"
 stage: "live"
-artefact: "arch"
-plaque: "A 3D isometric studio shelf paired with a plain dossier."
+artefact: "layers"
+order: 6
+plaque: "Carved obsidian and smoked glass over plain semantic HTML."
 underside: "Built with Astro, Three.js, and ui-kit on GitHub Pages. Procedural isometric sculptures mean adding a project takes one Markdown file."
 plantedDate: "26 November 2026"
-summary: "This site: an interactive 3D isometric studio shelf at the top and a plain dossier of my side projects, work, and thoughts below."
+summary: "This site: a carved-obsidian 3D isometric vitrine at the top and a plain ui-kit dossier of my projects, work, and notes below."
 decisions:
   - "Kept project stages manually curated in Markdown frontmatter while automating only public GitHub repo metrics on a weekly schedule."
   - "Built the hero shelf from procedural Three.js isometric sculptures and ui-kit semantic tokens so adding a new project requires one Markdown file."
 takeaways:
-  - "A tactile isometric studio shelf fits ui-kit's obsidian and editorial serif aesthetic while keeping project stages immediately legible."
+  - "Stripping out toolbar chrome and sticking to monochrome obsidian and frosted planes fits ui-kit far better than the pixel-art scene I started with."
   - "Dropping glassmorphism, callout banners, and card shadows made the dossier much easier to read."
 tools: ["Astro", "Three.js", "J-M-NG/ui-kit", "GitHub Actions"]
 githubRepo: "J-M-NG/portfolio"

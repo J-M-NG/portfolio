@@ -1,7 +1,8 @@
 ---
 title: "Drift"
 stage: "mvp"
-artefact: "compass"
+artefact: "tiles"
+order: 2
 plaque: "Zero streaks, zero guilt, zero notifications."
 underside: "Shipped an interactive Demo Mode before OAuth so visitors can test the check-in tone in ten seconds instead of bouncing at a login wall."
 plantedDate: "26 November 2026"

@@ -2,6 +2,7 @@
 title: "Agent Noticeboard"
 stage: "mvp"
 artefact: "dispatch"
+order: 3
 plaque: "Stopped AI agents from overwriting each other."
 underside: "Unit tests were green until two headless agents claimed the same file at once. Added typed claims and a dispute flow the next afternoon."
 plantedDate: "7 November 2026"
