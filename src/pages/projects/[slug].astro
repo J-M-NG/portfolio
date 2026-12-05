@@ -6,10 +6,10 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import IsometricArtefact from '../../components/IsometricArtefact.astro';
 import profile from '../../data/profile.json';
 import githubMetaFile from '../../data/github-meta.json';
-import { STAGES, getStageMeta } from '../../lib/reef';
+import { STAGES, getStageMeta } from '../../lib/shelf';
 
 export async function getStaticPaths() {
-  const stageOrder: Record<string, number> = { reef: 0, branch: 1, bud: 2, polyp: 3 };
+  const stageOrder: Record<string, number> = { live: 0, mvp: 1, prototype: 2, idea: 3 };
   const allProjects = (await getCollection('projects')).sort(
     (a, b) => stageOrder[a.data.stage] - stageOrder[b.data.stage]
   );
@@ -35,7 +35,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 const data = entry.data;
 const stageMeta = getStageMeta(data.stage);
 
-const stageIds = ['polyp', 'bud', 'branch', 'reef'];
+const stageIds = ['idea', 'prototype', 'mvp', 'live'];
 const activeStageIdx = stageIds.indexOf(data.stage);
 
 const repoCache = (githubMetaFile.repos || {}) as Record<

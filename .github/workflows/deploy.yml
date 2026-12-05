@@ -1,4 +1,4 @@
-name: Deploy Project Reef to GitHub Pages
+name: Deploy Portfolio to GitHub Pages
 
 on:
   push:

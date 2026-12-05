@@ -1,12 +1,9 @@
 ---
 title: "UI Kit"
-stage: "reef"
+stage: "live"
 artefact: "monoliths"
 plaque: "Passed 186 contrast checks out of sheer stubbornness."
 underside: "Zero frameworks and zero build step. Built after Streamlit stripped my CSS comments twice and I refused to install Tailwind."
-species: "fan"
-posX: 35
-posY: 94
 plantedDate: "11 November 2026"
 summary: "One plain CSS file I wrote so my Python and static tools look decent without pulling in React."
 decisions:

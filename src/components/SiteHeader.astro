@@ -91,10 +91,10 @@ const anchorPrefix = currentPath === 'home' ? '' : prefix;
         var next = current === 'light' ? 'dark' : 'light';
         root.setAttribute('data-theme', next);
         try {
-          localStorage.setItem('reef-theme', next);
+          localStorage.setItem('portfolio-theme', next);
         } catch (e) {}
         syncButton(next);
-        window.dispatchEvent(new CustomEvent('reef-theme-change', { detail: { theme: next } }));
+        window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: next } }));
       });
     }
 
@@ -103,7 +103,7 @@ const anchorPrefix = currentPath === 'home' ? '' : prefix;
         if (!root.getAttribute('data-theme')) {
           var resolved = getResolvedTheme();
           syncButton(resolved);
-          window.dispatchEvent(new CustomEvent('reef-theme-change', { detail: { theme: resolved } }));
+          window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: resolved } }));
         }
       });
     }

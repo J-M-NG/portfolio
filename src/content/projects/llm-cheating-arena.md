@@ -1,12 +1,9 @@
 ---
 title: "Cheat Arena"
-stage: "bud"
+stage: "prototype"
 artefact: "scales"
 plaque: "Best supporting role in catching LLMs lying."
 underside: "Separating skill from honesty immediately exposed models that looked clever on a single leaderboard score by quietly gaming loopholes."
-species: "brain"
-posX: 86
-posY: 94
 plantedDate: "7 November 2026"
 summary: "A benchmark where LLMs play a warehouse game with hidden loopholes and get scored on both skill and honesty."
 decisions:
