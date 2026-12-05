@@ -319,7 +319,7 @@ export function createVitrineScene(
   topProjects.forEach((item, idx) => {
     const x = topSlots[idx] ?? 0;
     const homePos = new THREE.Vector3(x, TOP_SHELF_Y, 0.06);
-    const handle = buildSculpture(item, palette, homePos, -0.1 + idx * 0.06);
+    const handle = buildSculpture(item, palette, homePos, -0.1 + idx * 0.06, isDark);
     scene.add(handle.group);
     sculptures.push(handle);
     sculptureMap.set(handle.slug, handle);
@@ -333,12 +333,21 @@ export function createVitrineScene(
   bottomProjects.forEach((item, idx) => {
     const x = bottomSlots[idx] ?? 0;
     const homePos = new THREE.Vector3(x, BOTTOM_SHELF_Y, 0.06);
-    const handle = buildSculpture(item, palette, homePos, 0.08 - idx * 0.06);
+    const handle = buildSculpture(item, palette, homePos, 0.08 - idx * 0.06, isDark);
     scene.add(handle.group);
     sculptures.push(handle);
     sculptureMap.set(handle.slug, handle);
     addContactShadow(handle.slug, x, BOTTOM_SHELF_Y, 0.06, 0.82, 0.82);
   });
+
+  // Local luminous accent light that illuminates the selected sculpture
+  const selectionLight = new THREE.PointLight(
+    isDark ? 0x6cd0ff : 0x3a96ea,
+    0,
+    5.4,
+    1.5,
+  );
+  scene.add(selectionLight);
 
   // Camera orbit & parallax state (Shelf Look-Around mode)
   let orbitAzimuth = BASE_AZIMUTH;
@@ -348,21 +357,23 @@ export function createVitrineScene(
   let parallaxX = 0;
   let parallaxY = 0;
 
-  // Inspect mode 360-degree rotation & inertia state
-  let inspectRotY = 0.25;
-  let inspectRotX = 0.14;
-  let targetInspectRotY = 0.25;
-  let targetInspectRotX = 0.14;
+  // Inspect mode 360-degree rotation, entrance arc & inertia state
+  let inspectRotY = 0.34;
+  let inspectRotX = 0.16;
+  let targetInspectRotY = 0.34;
+  let targetInspectRotX = 0.16;
   let inspectVelY = 0;
   let inspectVelX = 0;
+  let selectAnimTime = 1;
+  let autoPlayTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Shelf background opacity fade state
   let shelfOpacity = 1;
 
-  // Per-sculpture smooth hover elevation
-  const hoverElevations = new Map<string, number>();
+  // Per-sculpture smooth hover elevation (0..1 normalized progress)
+  const hoverAmounts = new Map<string, number>();
   for (const s of sculptures) {
-    hoverElevations.set(s.slug, 0);
+    hoverAmounts.set(s.slug, 0);
   }
 
   // Reusable math temporaries
@@ -381,18 +392,27 @@ export function createVitrineScene(
   const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
   const applyDimmingState = (): void => {
-    const inspecting = Boolean(activeSlug);
-    vitrineGroup.visible = !inspecting;
+    if (!activeSlug) {
+      vitrineGroup.visible = true;
+    }
     for (const s of sculptures) {
       if (activeSlug) {
-        s.group.visible = s.slug === activeSlug;
-        s.setDimmed(false);
+        if (s.slug === activeSlug) {
+          s.group.visible = true;
+          s.setOpacity(1);
+          s.setGlow(1);
+        } else {
+          s.setOpacity(0);
+          s.setGlow(0);
+        }
       } else if (!currentStageFilter || currentStageFilter === 'all') {
         s.group.visible = true;
-        s.setDimmed(false);
+        s.setOpacity(1);
+        s.setGlow(0);
       } else {
         s.group.visible = true;
         s.setDimmed(s.stage !== currentStageFilter);
+        s.setGlow(0);
       }
     }
   };
@@ -412,6 +432,8 @@ export function createVitrineScene(
     rimLight.intensity = isDark ? 1.2 : 0.75;
 
     fillLight.intensity = isDark ? 0.5 : 0.3;
+
+    selectionLight.color.setHex(isDark ? 0x6cd0ff : 0x3a96ea);
 
     shelfMat.color.setHex(isDark ? 0x181b20 : 0xe2e6ec);
     uprightMat.color.setHex(isDark ? 0x272d36 : 0x343a44);
@@ -598,22 +620,41 @@ export function createVitrineScene(
   const controller: VitrineController = {
     inspect(slug: string) {
       if (!sculptureMap.has(slug)) return;
+      if (autoPlayTimer !== null) {
+        clearTimeout(autoPlayTimer);
+        autoPlayTimer = null;
+      }
       activeSlug = slug;
-      targetInspectRotY = 0.28;
-      targetInspectRotX = 0.12;
-      inspectRotY = 0.28;
-      inspectRotX = 0.12;
+      selectAnimTime = 0;
+      // Dramatic presentation sweep: piece turns visibly toward viewer as it arcs forward
+      inspectRotY = -0.95;
+      inspectRotX = -0.14;
+      targetInspectRotY = 0.34;
+      targetInspectRotX = 0.16;
       inspectVelX = 0;
       inspectVelY = 0;
       container.style.touchAction = 'none';
       container.style.cursor = 'grab';
       setHovered(null);
       applyDimmingState();
+
+      // Trigger the piece's signature mechanism right as it arrives in spotlight
+      autoPlayTimer = setTimeout(() => {
+        autoPlayTimer = null;
+        if (!isDestroyed && activeSlug === slug) {
+          controller.playActive();
+        }
+      }, 240);
     },
 
     returnToShelf() {
+      if (autoPlayTimer !== null) {
+        clearTimeout(autoPlayTimer);
+        autoPlayTimer = null;
+      }
       if (!activeSlug) return;
       activeSlug = null;
+      selectAnimTime = 1;
       inspectVelX = 0;
       inspectVelY = 0;
       container.style.touchAction = 'pan-y';
@@ -634,8 +675,8 @@ export function createVitrineScene(
       if (activeSlug) {
         inspectVelX = 0;
         inspectVelY = 0;
-        targetInspectRotY = 0.28;
-        targetInspectRotX = 0.12;
+        targetInspectRotY = 0.34;
+        targetInspectRotX = 0.16;
       } else {
         targetOrbitAzimuth = BASE_AZIMUTH;
         targetOrbitElevation = BASE_ELEVATION;
@@ -660,6 +701,10 @@ export function createVitrineScene(
     destroy() {
       if (isDestroyed) return;
       isDestroyed = true;
+      if (autoPlayTimer !== null) {
+        clearTimeout(autoPlayTimer);
+        autoPlayTimer = null;
+      }
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
 
@@ -690,6 +735,10 @@ export function createVitrineScene(
     lastTime = now;
     elapsed += dt;
 
+    if (activeSlug && selectAnimTime < 1) {
+      selectAnimTime = Math.min(1, selectAnimTime + dt / 0.62);
+    }
+
     // Smooth camera orbit / parallax
     const desiredAzimuth = activeSlug
       ? BASE_AZIMUTH
@@ -711,10 +760,11 @@ export function createVitrineScene(
     camera.lookAt(cameraTarget);
     camera.updateMatrixWorld();
 
-    // Smoothly fade shelf architecture during inspect mode
-    const targetShelfOpacity = activeSlug ? 0.16 : 1;
-    shelfOpacity += (targetShelfOpacity - shelfOpacity) * (1 - Math.exp(-dt * 8));
+    // Smoothly fade shelf architecture during inspect mode instead of hard cutting
+    const targetShelfOpacity = activeSlug ? 0 : 1;
+    shelfOpacity += (targetShelfOpacity - shelfOpacity) * (1 - Math.exp(-dt * 10));
     const shelfTransparent = shelfOpacity < 0.99;
+    vitrineGroup.visible = shelfOpacity > 0.02;
     for (const mat of architectureMaterials) {
       mat.opacity = shelfOpacity;
       mat.transparent = shelfTransparent;
@@ -725,9 +775,8 @@ export function createVitrineScene(
     for (const [key, disc] of shadowDiscs.entries()) {
       const mat = disc.material as THREE.MeshBasicMaterial;
       const baseAlpha = isDark ? 0.6 : 0.42;
-      const targetAlpha =
-        key === activeSlug ? 0 : activeSlug ? 0 : baseAlpha;
-      mat.opacity += (targetAlpha - mat.opacity) * (1 - Math.exp(-dt * 9));
+      const targetAlpha = activeSlug ? 0 : baseAlpha;
+      mat.opacity += (targetAlpha - mat.opacity) * (1 - Math.exp(-dt * 10));
     }
 
     // Update inspect mode rotational inertia
@@ -739,7 +788,7 @@ export function createVitrineScene(
         inspectVelY *= damping;
         inspectVelX *= damping;
       }
-      const rotEase = 1 - Math.exp(-dt * 10);
+      const rotEase = 1 - Math.exp(-dt * 7.5);
       inspectRotY += (targetInspectRotY - inspectRotY) * rotEase;
       inspectRotX += (targetInspectRotX - inspectRotX) * rotEase;
     }
@@ -751,14 +800,31 @@ export function createVitrineScene(
 
     // Desktop split-spotlight: frame sculpture on the open left (~58%) when >= 820px wide
     const wideLayout = container.clientWidth >= 820;
-    const activeScale = wideLayout ? 1.72 : 1.56;
+    const activeScale = wideLayout ? 1.82 : 1.62;
     tmpWorldCenter
       .copy(cameraTarget)
       .addScaledVector(tmpCamForward, -5.2)
       .addScaledVector(tmpCamRight, wideLayout ? -2.0 : 0);
 
-    // Update every sculpture's mechanism, fade, and shelf/inspect transform
-    const moveEase = 1 - Math.exp(-dt * 8.5);
+    // Position and pulse the local luminous accent light on the selected piece
+    const targetLightIntensity = activeSlug
+      ? (isDark ? 3.2 : 1.75) * (0.86 + 0.14 * Math.sin(elapsed * 3.1))
+      : 0;
+    selectionLight.intensity +=
+      (targetLightIntensity - selectionLight.intensity) * (1 - Math.exp(-dt * 8));
+    selectionLight.position
+      .copy(tmpWorldCenter)
+      .addScaledVector(tmpCamUp, 0.42)
+      .addScaledVector(tmpCamForward, -1.35);
+
+    // Parabolic entrance arc + subtle living float while inspected
+    const entranceArc = activeSlug ? Math.sin(selectAnimTime * Math.PI) : 0;
+    const livingBob = activeSlug ? Math.sin(elapsed * 2.2) * 0.045 * selectAnimTime : 0;
+    const livingSway =
+      activeSlug && !isPointerDown ? Math.sin(elapsed * 1.35) * 0.05 * selectAnimTime : 0;
+
+    // Update every sculpture's mechanism, fade, glow, and shelf/inspect transform
+    const moveEase = 1 - Math.exp(-dt * 7.5);
 
     for (const s of sculptures) {
       s.update(dt, elapsed);
@@ -768,25 +834,38 @@ export function createVitrineScene(
         !activeSlug &&
         (s.slug === hoveredSlug || s.slug === externalHighlightSlug);
 
-      const curHover = hoverElevations.get(s.slug) ?? 0;
+      const curHover = hoverAmounts.get(s.slug) ?? 0;
       const nextHover =
-        curHover + ((isHighlighted ? 0.095 : 0) - curHover) * (1 - Math.exp(-dt * 12));
-      hoverElevations.set(s.slug, nextHover);
+        curHover + ((isHighlighted ? 1 : 0) - curHover) * (1 - Math.exp(-dt * 12));
+      hoverAmounts.set(s.slug, nextHover);
+
+      if (!activeSlug) {
+        s.setGlow(isHighlighted ? 0.42 : 0);
+      } else if (!isActive) {
+        s.group.visible = s.getOpacity() > 0.02;
+      }
 
       if (isActive) {
         tmpQuatX.setFromAxisAngle(tmpCamRight, -inspectRotX);
-        tmpQuatY.setFromAxisAngle(tmpCamUp, inspectRotY);
+        tmpQuatY.setFromAxisAngle(tmpCamUp, inspectRotY + livingSway);
         tmpTargetQuat.copy(tmpQuatX).multiply(tmpQuatY);
 
+        const scaleWithPop = activeScale * (1 + entranceArc * 0.14);
         tmpLocalCenter.set(0, 0.54, 0);
-        tmpLocalCenter.multiplyScalar(activeScale).applyQuaternion(tmpTargetQuat);
-        tmpTargetPos.copy(tmpWorldCenter).sub(tmpLocalCenter);
-        tmpTargetScale.setScalar(activeScale);
+        tmpLocalCenter.multiplyScalar(scaleWithPop).applyQuaternion(tmpTargetQuat);
+        tmpTargetPos
+          .copy(tmpWorldCenter)
+          .addScaledVector(tmpCamUp, entranceArc * 0.72 + livingBob)
+          .sub(tmpLocalCenter);
+        tmpTargetScale.setScalar(scaleWithPop);
       } else {
         tmpTargetPos.copy(s.homePosition);
-        tmpTargetPos.y += nextHover;
-        tmpTargetScale.setScalar(1);
-        tmpTargetQuat.setFromAxisAngle(WORLD_UP, s.homeRotationY);
+        tmpTargetPos.y += nextHover * 0.21;
+        tmpTargetScale.setScalar(activeSlug ? 0.86 : 1 + nextHover * 0.08);
+        tmpTargetQuat.setFromAxisAngle(
+          WORLD_UP,
+          s.homeRotationY + nextHover * 0.18,
+        );
       }
 
       s.group.position.lerp(tmpTargetPos, moveEase);
