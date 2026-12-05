@@ -6,4 +6,16 @@ export default defineConfig({
   base: '/portfolio',
   output: 'static',
   integrations: [sitemap()],
+  vite: {
+    build: {
+      chunkSizeWarningLimit: 600,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            three: ['three'],
+          },
+        },
+      },
+    },
+  },
 });

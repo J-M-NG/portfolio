@@ -14,6 +14,7 @@ export interface ShelfProject {
   plaque: string;
   underside: string;
   summary: string;
+  leadTakeaway?: string | null;
   tools: string[];
   plantedDate: string;
   href: string;
@@ -29,203 +30,137 @@ export interface ShelfNote {
   href: string;
 }
 
-export interface StageFilterOption {
-  id: ProjectStage;
-  label: string;
-  count: number;
-}
-
 interface Props {
   projects: ShelfProject[];
   notes: ShelfNote[];
-  activeStages: StageFilterOption[];
 }
 
-const { projects, notes, activeStages } = Astro.props;
-const initial = projects[0];
+const { projects, notes } = Astro.props;
 const shelfNotes = notes.slice(0, 3);
+const a11yItems = [
+  ...projects.map((p) => ({ slug: p.slug, label: `${p.title} (${p.stageLabel})` })),
+  ...shelfNotes.map((n) => ({ slug: n.slug, label: `Field note: ${n.title}` })),
+];
 ---
 
-<section id="shelf" class="jm-shelf-hero jm-container jm-container--wide" aria-label="Interactive 3D studio shelf">
+<section id="shelf" class="jm-shelf-hero jm-container jm-container--wide" aria-label="Interactive 3D studio vitrine">
   <div class="jm-shelf-hero__header">
     <div class="jm-shelf-hero__intro">
       <h1 class="jm-hero-title">{profile.headline}</h1>
-      <p class="jm-shelf-hero__role">
-        Strategy consultant in London building small web tools and AI experiments on weekends.
-      </p>
-      <p class="jm-shelf-hero__subtitle">
-        Drag to look around the 2-tier studio shelf. Click any sculpture to bring it forward, rotate it 360 degrees, read its underside maker's mark, and play with its moving parts.
-      </p>
+      <p class="jm-shelf-hero__role">{profile.roleLine}</p>
+      <p class="jm-shelf-hero__subtitle">{profile.subLine}</p>
     </div>
 
     <div class="jm-cluster jm-shelf-hero__actions">
       <a href="#projects" class="jm-button">Explore projects ↓</a>
-      <a href="#about" class="jm-button jm-button--secondary">About me</a>
+      <a href="#contact" class="jm-button jm-button--secondary">Get in touch</a>
     </div>
   </div>
 
-  <div id="shelf-stage" class="jm-shelf-stage" data-mode="shelf">
-    <!-- Shelf Top Toolbar: Live Stage Filters + Interactive Mode Hint -->
-    <div class="jm-shelf-toolbar">
-      <div class="jm-shelf-filters" role="group" aria-label="Filter shelf and projects by stage">
+  <div id="shelf-stage" class="jm-vitrine-stage" data-mode="shelf">
+    <div
+      id="vitrine-canvas-host"
+      class="jm-vitrine-canvas-host"
+      aria-label="Interactive 3D isometric obsidian vitrine"
+    ></div>
+
+    <!-- Single crisp hover/shelf caption -->
+    <div id="vitrine-hover-label" class="jm-vitrine-hover-label" aria-live="polite">
+      {projects.length} obsidian artefacts · Click any piece to inspect
+    </div>
+
+    <!-- Visually hidden keyboard navigation list (visible on focus-within) -->
+    <nav class="jm-vitrine-a11y-nav" aria-label="Inspect shelf artefacts">
+      {a11yItems.map((item) => (
         <button
           type="button"
-          class="jm-shelf-filter is-active"
-          data-stage-filter="all"
-          aria-pressed="true"
+          class="jm-vitrine-a11y-btn"
+          data-a11y-inspect={item.slug}
         >
-          <span>All</span>
-          <span class="jm-shelf-filter__count jm-num">{projects.length}</span>
+          Inspect {item.label}
         </button>
-        {activeStages.map((stage) => (
+      ))}
+    </nav>
+
+    <!-- Automatic static isometric fallback if WebGL is unavailable or reduced motion is enabled -->
+    <div id="vitrine-fallback" class="jm-vitrine-fallback is-hidden" aria-label="Studio vitrine artefacts">
+      <div class="jm-vitrine-fallback__grid">
+        {projects.map((p, idx) => (
           <button
             type="button"
-            class="jm-shelf-filter"
-            data-stage-filter={stage.id}
-            aria-pressed="false"
-          >
-            <span>{stage.label}</span>
-            <span class="jm-shelf-filter__count jm-num">{stage.count}</span>
-          </button>
-        ))}
-      </div>
-      <span id="shelf-status-note" class="jm-shelf-toolbar__hint">
-        Drag to look around · Click any sculpture to inspect
-      </span>
-    </div>
-
-    <!-- 3D Orthographic Vitrine Viewport -->
-    <div id="vitrine-viewport" class="jm-vitrine-viewport">
-      <div
-        id="vitrine-canvas-host"
-        class="jm-vitrine-canvas-host"
-        aria-label="Interactive 3D isometric studio shelf"
-      ></div>
-
-      <!-- Subtle Hover Label (visible only when hovering a 3D piece in shelf mode) -->
-      <div id="vitrine-hover-label" class="jm-vitrine-hover-label is-hidden" aria-hidden="true"></div>
-
-      <!-- Inspect & Play Controls Bar (visible only when inspecting an object) -->
-      <div id="vitrine-inspect-bar" class="jm-vitrine-inspect-bar is-hidden" role="toolbar" aria-label="Object inspection controls">
-        <div class="jm-vitrine-inspect-bar__group">
-          <button type="button" id="vitrine-play-btn" class="jm-button jm-vitrine-btn">
-            Play mechanism
-          </button>
-          <button type="button" id="vitrine-flip-btn" class="jm-button jm-button--secondary jm-vitrine-btn" aria-pressed="false">
-            Flip underside
-          </button>
-          <button type="button" id="vitrine-reset-btn" class="jm-button jm-button--ghost jm-vitrine-btn">
-            Reset angle
-          </button>
-        </div>
-        <button type="button" id="vitrine-return-btn" class="jm-button jm-button--ghost jm-vitrine-btn">
-          ← Return to shelf
-        </button>
-      </div>
-
-      <!-- Automatic Static Isometric SVG Fallback (shown if WebGL unavailable or reduced motion) -->
-      <div id="vitrine-fallback" class="jm-vitrine-fallback is-hidden" aria-label="Static studio shelf">
-        <div class="jm-vitrine-fallback__grid">
-          {projects.map((p, idx) => (
-            <button
-              type="button"
-              class={`jm-shelf-piece${idx === 0 ? ' is-selected' : ''}`}
-              data-fallback-item={p.slug}
-              data-stage={p.stage}
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-            >
-              <IsometricArtefact
-                kind={p.artefact}
-                stage={p.stage}
-                size="shelf"
-                interactive={true}
-                idPrefix={`fb-${p.slug}`}
-              />
-              <span class="jm-shelf-piece__label">{p.title}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-
-    <!-- Accessible Quick-Select Strip for Keyboard & Direct Inspection -->
-    <div class="jm-vitrine-quickbar" role="toolbar" aria-label="Select a shelf piece to inspect">
-      <div class="jm-vitrine-quickbar__items">
-        {projects.map((p) => (
-          <button
-            type="button"
-            class="jm-vitrine-chip"
-            data-quick-inspect={p.slug}
+            class={`jm-shelf-piece${idx === 0 ? ' is-selected' : ''}`}
+            data-fallback-item={p.slug}
             data-stage={p.stage}
-            aria-pressed="false"
+            aria-pressed={idx === 0 ? 'true' : 'false'}
           >
-            <span class="jm-num">{p.code.replace('No. ', '')}</span>
-            <span>{p.title}</span>
-          </button>
-        ))}
-        {shelfNotes.map((n) => (
-          <button
-            type="button"
-            class="jm-vitrine-chip jm-vitrine-chip--note"
-            data-quick-inspect={n.slug}
-            aria-pressed="false"
-          >
-            <span>Note: {n.title}</span>
+            <IsometricArtefact
+              kind={p.artefact}
+              stage={p.stage}
+              size="shelf"
+              interactive={true}
+              idPrefix={`fb-${p.slug}`}
+            />
+            <span class="jm-shelf-piece__label">{p.title}</span>
           </button>
         ))}
       </div>
-      <button
-        type="button"
-        id="vitrine-lamp-btn"
-        class="jm-vitrine-chip jm-vitrine-chip--lamp"
-        aria-pressed="false"
-      >
-        Desk lamp: Off
-      </button>
     </div>
 
-    <!-- Clean ui-kit Dossier Inspector Strip -->
-    {initial && (
-      <div id="shelf-inspector" class="jm-shelf-inspector" aria-live="polite">
-        <div class="jm-shelf-inspector__main">
-          <div class="jm-shelf-inspector__meta">
-            <span id="inspector-stage" class={`jm-tag ${initial.stageTagClass}`}>{initial.stageLabel}</span>
-            <span id="inspector-code" class="jm-secondary-text jm-num">{initial.code}</span>
-            <span class="jm-secondary-text" aria-hidden="true">·</span>
-            <span id="inspector-date" class="jm-secondary-text jm-num">{initial.plantedDate}</span>
-            <span id="inspector-micro" class="jm-shelf-inspector__micro"></span>
-          </div>
-          <h2 id="inspector-title" class="jm-shelf-inspector__title">{initial.title}</h2>
-          <p id="inspector-summary" class="jm-shelf-inspector__summary">{initial.summary}</p>
-          <div class="jm-shelf-inspector__foot">
-            <span id="inspector-tools" class="jm-secondary-text">{initial.tools.slice(0, 4).join(', ')}</span>
-            <a id="inspector-link" href={initial.href} class="jm-shelf-inspector__link">
-              Open case study →
-            </a>
-          </div>
+    <!-- Split-Spotlight Specimen Card (hidden until a piece is selected) -->
+    <aside
+      id="vitrine-inspect-card"
+      class="jm-vitrine-inspect-card is-hidden"
+      role="region"
+      aria-label="Selected artefact"
+      aria-live="polite"
+    >
+      <div class="jm-vitrine-inspect-card__top">
+        <div class="jm-vitrine-inspect-card__badges">
+          <span id="inspector-stage" class="jm-tag"></span>
+          <span id="inspector-code" class="jm-secondary-text jm-num"></span>
         </div>
-
-        <div class="jm-shelf-inspector__plaque">
-          <div class="jm-shelf-stamp" id="inspector-stamp-box" data-flipped="false">
-            <div class="jm-shelf-stamp__head">
-              <span id="inspector-stamp-label" class="jm-shelf-stamp__label">Shelf plaque</span>
-              <span id="inspector-stamp-code" class="jm-secondary-text jm-num">{initial.code}</span>
-            </div>
-            <p id="inspector-plaque-text" class="jm-shelf-stamp__quote">“{initial.plaque}”</p>
-            <p id="inspector-underside-text" class="jm-shelf-stamp__underside is-hidden">
-              {initial.underside}
-            </p>
-            <button
-              type="button"
-              id="inspector-flip-btn"
-              class="jm-button jm-button--ghost jm-shelf-stamp__toggle"
-              aria-expanded="false"
-            >
-              Read underside stamp →
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          id="vitrine-return-btn"
+          class="jm-button jm-button--ghost jm-vitrine-close"
+        >
+          ← Back to shelf
+        </button>
       </div>
-    )}
+
+      <h2 id="inspector-title" class="jm-vitrine-inspect-card__title"></h2>
+      <p id="inspector-summary" class="jm-vitrine-inspect-card__summary"></p>
+
+      <div class="jm-vitrine-inspect-card__note">
+        <div class="jm-vitrine-inspect-card__note-head">
+          <span id="inspector-stamp-label" class="jm-vitrine-inspect-card__note-label">Shelf plaque</span>
+          <span id="inspector-date" class="jm-secondary-text jm-num"></span>
+        </div>
+        <p id="inspector-plaque-text" class="jm-vitrine-inspect-card__quote"></p>
+        <p id="inspector-underside-text" class="jm-vitrine-inspect-card__underside is-hidden"></p>
+      </div>
+
+      <div class="jm-vitrine-inspect-card__actions">
+        <button type="button" id="vitrine-play-btn" class="jm-button jm-button--tonal jm-vitrine-btn">
+          Trigger mechanism
+        </button>
+        <button
+          type="button"
+          id="vitrine-flip-btn"
+          class="jm-button jm-button--secondary jm-vitrine-btn"
+          aria-pressed="false"
+        >
+          Flip underside
+        </button>
+        <span id="inspector-micro" class="jm-secondary-text jm-vitrine-inspect-card__micro"></span>
+      </div>
+
+      <div class="jm-vitrine-inspect-card__foot">
+        <span id="inspector-tools" class="jm-secondary-text"></span>
+        <a id="inspector-link" href="#projects" class="jm-shelf-inspector__link">
+          Open case study →
+        </a>
+      </div>
+    </aside>
   </div>
 </section>

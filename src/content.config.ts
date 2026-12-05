@@ -7,9 +7,10 @@ const projects = defineCollection({
     title: z.string(),
     stage: z.enum(['idea', 'prototype', 'mvp', 'live']),
     artefact: z
-      .enum(['monoliths', 'arch', 'compass', 'dispatch', 'scales', 'prism'])
+      .enum(['monoliths', 'layers', 'tiles', 'dispatch', 'prism', 'arena'])
       .optional()
       .default('monoliths'),
+    order: z.number().optional(),
     plaque: z.string().optional(),
     underside: z.string().optional(),
     plantedDate: z.string(),

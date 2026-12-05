@@ -2,6 +2,7 @@
 title: "UI Kit"
 stage: "live"
 artefact: "monoliths"
+order: 1
 plaque: "Passed 186 contrast checks out of sheer stubbornness."
 underside: "Zero frameworks and zero build step. Built after Streamlit stripped my CSS comments twice and I refused to install Tailwind."
 plantedDate: "11 November 2026"
