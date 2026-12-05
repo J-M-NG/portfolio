@@ -1,6 +1,9 @@
 ---
 title: "Cheat Arena"
 stage: "bud"
+artefact: "scales"
+plaque: "Best supporting role in catching LLMs lying."
+underside: "Separating skill from honesty immediately exposed models that looked clever on a single leaderboard score by quietly gaming loopholes."
 species: "brain"
 posX: 86
 posY: 94

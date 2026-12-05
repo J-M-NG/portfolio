@@ -3,9 +3,10 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import IsometricArtefact from '../../components/IsometricArtefact.astro';
 import profile from '../../data/profile.json';
 import githubMetaFile from '../../data/github-meta.json';
-import { STAGES, getCoralSpritePath, getStageMeta } from '../../lib/reef';
+import { STAGES, getStageMeta } from '../../lib/reef';
 
 export async function getStaticPaths() {
   const stageOrder: Record<string, number> = { reef: 0, branch: 1, bud: 2, polyp: 3 };
@@ -33,7 +34,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 
 const data = entry.data;
 const stageMeta = getStageMeta(data.stage);
-const spriteSrc = getCoralSpritePath(data.stage, data.species, data.spriteVariant, baseUrl);
 
 const stageIds = ['polyp', 'bud', 'branch', 'reef'];
 const activeStageIdx = stageIds.indexOf(data.stage);
@@ -63,7 +63,7 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
     <main id="main" class="jm-container jm-case-study jm-stack jm-stack--loose">
       <nav class="jm-breadcrumbs" aria-label="Breadcrumb">
         <ol>
-          <li><a href={baseUrl}>Reef</a></li>
+          <li><a href={baseUrl}>Home</a></li>
           <li><a href={`${baseUrl}#projects`}>Projects</a></li>
           <li aria-current="page">{data.title}</li>
         </ol>
@@ -72,11 +72,12 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       <header class="jm-case-study__header jm-stack">
         <div class="jm-detail-hero">
           <div class="jm-detail-sprite-box">
-            <img
-              src={spriteSrc}
-              alt={`${data.title} coral sprite`}
-              class="jm-pixel-sprite"
-              style="max-height: 68px; max-width: 68px; width: auto; height: auto;"
+            <IsometricArtefact
+              kind={data.artefact ?? 'monoliths'}
+              stage={data.stage}
+              size="detail"
+              idPrefix={`detail-${entry.id}`}
+              label={`${data.title} isometric sculpture`}
             />
           </div>
           <div class="jm-stack jm-stack--tight">
@@ -255,8 +256,8 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
               ← {prevProject.data.title}
             </a>
           ) : (
-            <a href={`${baseUrl}#reef`} class="jm-back-link">
-              ← Back to reef
+            <a href={`${baseUrl}#shelf`} class="jm-back-link">
+              ← Back to shelf
             </a>
           )}
         </div>

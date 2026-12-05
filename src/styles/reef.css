@@ -6,23 +6,59 @@
 
 :root,
 :root[data-theme="light"] {
-  --sea-top: #5ec1da;
-  --sea-deep: #1b5b84;
-  --bio-glow: rgba(94, 242, 214, 0);
+  --iso-shelf-top: #e8e6df;
+  --iso-shelf-front: #d6d3c8;
+  --iso-shadow: rgba(24, 24, 22, 0.14);
+  --iso-rim: rgba(255, 255, 255, 0.32);
+  --iso-stone-top: #454541;
+  --iso-stone-left: #282825;
+  --iso-stone-right: #161614;
+  --iso-brass-light: #e5cc9b;
+  --iso-brass-mid: #bfa065;
+  --iso-brass-dark: #8c703c;
+  --iso-cream-top: #f7f4ec;
+  --iso-cream-left: #e4dfd2;
+  --iso-cream-right: #cfc8b8;
+  --iso-terra-top: #c97150;
+  --iso-terra-dark: #8e452b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --sea-top: #0a2038;
-    --sea-deep: #061324;
-    --bio-glow: rgba(94, 242, 214, 0.72);
+    --iso-shelf-top: #2c2c28;
+    --iso-shelf-front: #20201d;
+    --iso-shadow: rgba(0, 0, 0, 0.45);
+    --iso-rim: rgba(242, 240, 234, 0.28);
+    --iso-stone-top: #5e5e58;
+    --iso-stone-left: #3d3d39;
+    --iso-stone-right: #242421;
+    --iso-brass-light: #efd6a3;
+    --iso-brass-mid: #c8a768;
+    --iso-brass-dark: #8a6c35;
+    --iso-cream-top: #e8e3d5;
+    --iso-cream-left: #cfc8b8;
+    --iso-cream-right: #b2aa97;
+    --iso-terra-top: #d67e5d;
+    --iso-terra-dark: #944a30;
   }
 }
 
 :root[data-theme="dark"] {
-  --sea-top: #0a2038;
-  --sea-deep: #061324;
-  --bio-glow: rgba(94, 242, 214, 0.72);
+  --iso-shelf-top: #2c2c28;
+  --iso-shelf-front: #20201d;
+  --iso-shadow: rgba(0, 0, 0, 0.45);
+  --iso-rim: rgba(242, 240, 234, 0.28);
+  --iso-stone-top: #5e5e58;
+  --iso-stone-left: #3d3d39;
+  --iso-stone-right: #242421;
+  --iso-brass-light: #efd6a3;
+  --iso-brass-mid: #c8a768;
+  --iso-brass-dark: #8a6c35;
+  --iso-cream-top: #e8e3d5;
+  --iso-cream-left: #cfc8b8;
+  --iso-cream-right: #b2aa97;
+  --iso-terra-top: #d67e5d;
+  --iso-terra-dark: #944a30;
 }
 
 html {
@@ -189,509 +225,586 @@ footer[id] {
 }
 
 /* ============================================================================
-   Centred Hero Coral Reef Stage
+   Isometric Studio Shelf Hero
+   Uses semantic --jm-* tokens natively, border-only surfaces, zero blur/glow.
    ============================================================================ */
 .jm-home-main {
   padding-bottom: var(--jm-space-6);
 }
 
-.jm-reef-hero {
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  scroll-margin-top: 4.375rem;
-}
-
-.jm-reef-stage {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  min-height: max(560px, calc(100svh - 4.375rem));
+.jm-shelf-hero {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  background-color: var(--sea-deep);
+  gap: var(--jm-space-4);
+  padding-top: var(--jm-space-5);
+  padding-bottom: var(--jm-space-6);
+  scroll-margin-top: 4.5rem;
 }
 
-.jm-reef-hero__overlay {
-  position: relative;
-  z-index: 30;
-  width: 100%;
-  padding: clamp(1.1rem, 3vh, 2.25rem) var(--jm-space-4) clamp(1.25rem, 4vh, 3rem);
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--jm-colour-background) 88%, transparent) 0%,
-    color-mix(in srgb, var(--jm-colour-background) 68%, transparent) 62%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
-.jm-reef-hero__intro {
-  width: 100%;
-  max-width: 44rem;
-  margin: 0 auto;
-  text-align: center;
+.jm-shelf-hero__header {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: var(--jm-space-3);
+}
+
+@media (min-width: 860px) {
+  .jm-shelf-hero__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--jm-space-6);
+  }
+}
+
+.jm-shelf-hero__intro {
+  display: flex;
+  flex-direction: column;
   gap: var(--jm-space-2);
 }
 
 .jm-hero-title {
   font-family: var(--jm-font-family-heading);
-  font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+  font-size: clamp(2.1rem, 3.8vw, 2.95rem);
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.025em;
   margin: 0;
+  color: var(--jm-colour-text);
 }
 
-.jm-reef-hero__role {
+.jm-shelf-hero__role {
   margin: 0;
-  font-size: clamp(1.02rem, 1.4vw, 1.15rem);
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
   font-weight: var(--jm-font-weight-medium);
   line-height: 1.45;
   color: var(--jm-colour-text);
-  max-width: 52ch;
+  max-width: 56ch;
 }
 
-.jm-reef-hero__subtitle {
+.jm-shelf-hero__subtitle {
   margin: 0;
   font-size: var(--jm-font-size-sm);
   line-height: 1.55;
   color: var(--jm-colour-text-secondary);
-  max-width: 54ch;
+  max-width: 60ch;
 }
 
-@media (max-width: 639px) {
-  .jm-reef-hero__overlay {
-    padding: 0.9rem var(--jm-space-4) 1.1rem;
-  }
-
-  .jm-reef-hero__subtitle {
-    display: none;
-  }
+.jm-shelf-hero__actions {
+  flex-shrink: 0;
 }
 
-.jm-reef__picture {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
+/* Studio Shelf Container (border-only surface, no card-in-card nesting) */
+.jm-shelf-stage {
+  background-color: var(--jm-colour-surface-sunken);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-md);
+  overflow: hidden;
 }
 
-.jm-reef__bg {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 65%;
-  image-rendering: pixelated;
-  pointer-events: none;
-  transition: opacity 0.45s ease;
-}
-
-@media (max-aspect-ratio: 4/3) {
-  .jm-reef__bg {
-    object-position: center 80%;
-  }
-}
-
-@media (max-aspect-ratio: 3/4) {
-  .jm-reef__bg {
-    object-position: center bottom;
-  }
-}
-
-.jm-reef__bg--day {
-  opacity: 1;
-}
-
-.jm-reef__bg--night {
-  opacity: 0;
-}
-
-:root[data-theme="dark"] .jm-reef__bg--day {
-  opacity: 0;
-}
-
-:root[data-theme="dark"] .jm-reef__bg--night {
-  opacity: 1;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .jm-reef__bg--day {
-    opacity: 0;
-  }
-
-  :root:not([data-theme="light"]) .jm-reef__bg--night {
-    opacity: 1;
-  }
-}
-
-/* ============================================================================
-   Reef HUD & Scene Layers
-   ============================================================================ */
-.jm-reef__props {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 10;
-}
-
-.jm-reef__critters {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 16;
-}
-
-.jm-reef__corals {
-  position: absolute;
-  inset: 0 0 2.5rem 0;
-  z-index: 20;
-}
-
-.jm-reef-hero__actions {
+/* Shelf Top Toolbar */
+.jm-shelf-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: var(--jm-space-2);
-  margin-top: var(--jm-space-1);
-  pointer-events: auto;
-}
-
-.jm-reef__stage-controls {
-  position: relative;
-  z-index: 35;
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: var(--jm-space-2);
-  padding: 0 var(--jm-space-4) var(--jm-space-3);
-  pointer-events: none;
-}
-
-@media (max-width: 639px) {
-  .jm-reef__stage-controls {
-    justify-content: flex-end;
-    padding: 0 var(--jm-space-3) var(--jm-space-2);
-  }
-
-  .jm-reef__stage-controls .jm-reef-pill--static {
-    display: none;
-  }
-}
-
-.jm-reef-pill {
-  pointer-events: auto;
+  gap: var(--jm-space-2) var(--jm-space-4);
+  padding: var(--jm-space-3) var(--jm-space-4);
   background-color: var(--jm-colour-surface);
-  color: var(--jm-colour-text);
-  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
-  border-radius: var(--jm-radius-sm);
-  padding: 0.35rem 0.7rem;
-  font-family: var(--jm-font-family);
-  font-size: var(--jm-font-size-xs);
-  font-weight: var(--jm-font-weight-semibold);
-  cursor: pointer;
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
-.jm-reef-pill--link {
+.jm-shelf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jm-space-1);
+}
+
+.jm-shelf-filter {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-sm);
+  background-color: transparent;
+  color: var(--jm-colour-text-secondary);
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+  cursor: pointer;
+  transition: border-color var(--jm-duration-fast) var(--jm-ease-standard),
+    color var(--jm-duration-fast) var(--jm-ease-standard),
+    background-color var(--jm-duration-fast) var(--jm-ease-standard);
 }
 
-.jm-reef-pill:hover {
-  background-color: var(--jm-colour-surface-sunken);
+.jm-shelf-filter:hover {
+  border-color: var(--jm-colour-border-strong);
+  color: var(--jm-colour-text);
+}
+
+.jm-shelf-filter.is-active {
+  background-color: var(--jm-colour-accent);
   border-color: var(--jm-colour-accent);
+  color: var(--jm-colour-on-accent);
 }
 
-.jm-reef-pill--static {
-  cursor: default;
+.jm-shelf-filter:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
 }
 
-.jm-reef-pill--static:hover {
+.jm-shelf-filter__count {
+  opacity: 0.78;
+}
+
+.jm-shelf-toolbar__hint {
+  font-size: var(--jm-font-size-xs);
+  color: var(--jm-colour-text-secondary);
+}
+
+.jm-shelf-scroll {
+  overflow-x: auto;
+  padding: var(--jm-space-4) var(--jm-space-4) var(--jm-space-3);
+}
+
+.jm-shelf-track {
+  min-width: 720px;
+}
+
+.jm-shelf-objects {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
+  padding: 0 var(--jm-space-2);
+}
+
+.jm-shelf-sculptures {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  flex: 1 1 auto;
+  gap: var(--jm-space-1);
+}
+
+/* Interactive Desk Lamp */
+.jm-shelf-lamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: transparent;
+  border: var(--jm-border-width) solid transparent;
+  border-radius: var(--jm-radius-sm);
+  padding: var(--jm-space-1);
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--jm-colour-text);
+}
+
+.jm-shelf-lamp:hover {
+  border-color: var(--jm-colour-border-strong);
+}
+
+.jm-shelf-lamp:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
+}
+
+.jm-shelf-lamp__bulb {
+  opacity: 0.35;
+  transition: opacity var(--jm-duration-fast) var(--jm-ease-standard);
+}
+
+.jm-shelf-lamp[aria-pressed="true"] .jm-shelf-lamp__bulb {
+  opacity: 1;
+}
+
+.jm-shelf-lamp__chain {
+  transition: transform var(--jm-duration-fast) var(--jm-ease-standard);
+}
+
+.jm-shelf-lamp:active .jm-shelf-lamp__chain {
+  transform: translateY(5px);
+}
+
+.jm-shelf-lamp__label {
+  margin-top: var(--jm-space-1);
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+  color: var(--jm-colour-text-secondary);
+}
+
+/* Individual Isometric Sculpture Buttons */
+.jm-shelf-piece {
+  --keystone-lift: 0px;
+  --needle-angle: 0deg;
+  --beam-tilt: 0deg;
+  --pendulum-angle: 0deg;
+  --prism-lift: 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: transparent;
+  border: var(--jm-border-width) solid transparent;
+  border-radius: var(--jm-radius-sm);
+  padding: var(--jm-space-2) var(--jm-space-2) var(--jm-space-1);
+  cursor: pointer;
+  color: var(--jm-colour-text);
+  transition: border-color var(--jm-duration-fast) var(--jm-ease-standard),
+    background-color var(--jm-duration-fast) var(--jm-ease-standard),
+    opacity var(--jm-duration-fast) var(--jm-ease-standard);
+}
+
+.jm-shelf-piece:hover {
+  border-color: var(--jm-colour-border-strong);
+}
+
+.jm-shelf-piece.is-selected {
   background-color: var(--jm-colour-surface);
   border-color: var(--jm-colour-border-strong);
 }
 
-/* ============================================================================
-   Floating Hover / Focus Project Preview Card
-   ============================================================================ */
-.jm-coral-popover {
-  position: absolute;
-  z-index: 55;
-  background-color: var(--jm-colour-surface);
+.jm-shelf-piece:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
+}
+
+.jm-shelf-piece.is-dimmed {
+  opacity: 0.3;
+}
+
+.jm-shelf-piece__label {
+  margin-top: 4px;
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+  color: var(--jm-colour-text-secondary);
+  white-space: nowrap;
+}
+
+.jm-shelf-piece.is-selected .jm-shelf-piece__label,
+.jm-shelf-piece:hover .jm-shelf-piece__label {
   color: var(--jm-colour-text);
-  border-radius: var(--jm-radius-md);
-  box-shadow: var(--jm-shadow-lg);
-  padding: var(--jm-space-4);
+}
+
+/* Isometric SVG Sizing (varied proportions on the shelf for natural rhythm) */
+.jm-iso-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.jm-iso-svg--shelf {
+  width: 100px;
+  height: 118px;
+}
+
+.jm-iso-svg--shelf.jm-iso-svg--monoliths,
+.jm-iso-svg--shelf.jm-iso-svg--arch {
+  width: 106px;
+  height: 126px;
+}
+
+.jm-iso-svg--shelf.jm-iso-svg--compass {
+  width: 110px;
+  height: 110px;
+}
+
+.jm-iso-svg--shelf.jm-iso-svg--prism {
+  width: 88px;
+  height: 120px;
+}
+
+.jm-iso-svg--shelf.jm-iso-svg--scales {
+  width: 106px;
+  height: 112px;
+}
+
+.jm-iso-svg--thumb {
+  width: 44px;
+  height: 44px;
+}
+
+.jm-iso-svg--detail {
+  width: 68px;
+  height: 68px;
+}
+
+/* Internal Mechanical Micro-Animations (hover preview + click state) */
+.jm-iso-anim--keystone {
+  transform: translateY(var(--keystone-lift));
+  transition: transform 280ms var(--jm-ease-emphasized);
+}
+
+.jm-shelf-piece:hover .jm-iso-anim--keystone {
+  transform: translateY(calc(var(--keystone-lift) - 4px));
+}
+
+.jm-iso-anim--prism {
+  transform: translateY(var(--prism-lift));
+  transition: transform 280ms var(--jm-ease-emphasized);
+}
+
+.jm-shelf-piece:hover .jm-iso-anim--prism {
+  transform: translateY(calc(var(--prism-lift) - 4px));
+}
+
+.jm-iso-anim--needle {
+  transform-origin: 53px 83px;
+  transform: rotate(var(--needle-angle));
+  transition: transform 420ms var(--jm-ease-emphasized);
+}
+
+.jm-shelf-piece:hover .jm-iso-anim--needle {
+  transform: rotate(calc(var(--needle-angle) + 18deg));
+}
+
+.jm-iso-anim--beam {
+  transform-origin: 65px 57px;
+  transform: rotate(var(--beam-tilt));
+  transition: transform 340ms var(--jm-ease-emphasized);
+}
+
+.jm-shelf-piece:hover .jm-iso-anim--beam {
+  transform: rotate(calc(var(--beam-tilt) - 4deg));
+}
+
+.jm-iso-anim--pendulum {
+  transform-origin: 63px 45px;
+  transform: rotate(var(--pendulum-angle));
+  transition: transform 360ms var(--jm-ease-emphasized);
+}
+
+.jm-shelf-piece:hover .jm-iso-anim--pendulum {
+  transform: rotate(calc(var(--pendulum-angle) + 8deg));
+}
+
+/* Isometric Pull-Out Field Note Books */
+.jm-shelf-books {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding-left: var(--jm-space-3);
+  border-left: var(--jm-border-width) solid var(--jm-colour-border);
+  flex-shrink: 0;
+}
+
+.jm-shelf-book {
+  background: transparent;
+  border: var(--jm-border-width) solid transparent;
+  border-radius: var(--jm-radius-xs);
+  padding: 2px;
+  cursor: pointer;
+  transition: border-color var(--jm-duration-fast) var(--jm-ease-standard),
+    background-color var(--jm-duration-fast) var(--jm-ease-standard);
+}
+
+.jm-shelf-book:hover,
+.jm-shelf-book.is-selected {
+  border-color: var(--jm-colour-border-strong);
+  background-color: var(--jm-colour-surface);
+}
+
+.jm-shelf-book:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
+}
+
+/* Architectural Floating Isometric Shelf Plank */
+.jm-shelf-plank {
+  margin-top: 2px;
+  line-height: 0;
+}
+
+.jm-shelf-plank svg {
+  width: 100%;
+  height: 26px;
+  display: block;
+}
+
+/* Dossier Inspector Strip (flush bottom band of shelf stage) */
+.jm-shelf-inspector {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--jm-space-4);
+  padding: var(--jm-space-4) var(--jm-space-5);
+  background-color: var(--jm-colour-surface);
+  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+@media (min-width: 820px) {
+  .jm-shelf-inspector {
+    grid-template-columns: minmax(0, 1.85fr) minmax(270px, 1fr);
+    gap: var(--jm-space-6);
+    align-items: stretch;
+  }
+}
+
+.jm-shelf-inspector__main {
   display: flex;
   flex-direction: column;
   gap: var(--jm-space-2);
-  transition: opacity var(--jm-duration-fast) var(--jm-ease-standard);
 }
 
-.jm-coral-popover__head {
+.jm-shelf-inspector__meta {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--jm-space-2);
+  font-size: var(--jm-font-size-xs);
 }
 
-.jm-coral-popover__title {
+.jm-shelf-inspector__micro {
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+  color: var(--jm-colour-text);
+}
+
+.jm-shelf-inspector__title {
+  margin: 0;
   font-family: var(--jm-font-family-heading);
-  font-size: 1.15rem;
+  font-size: var(--jm-font-size-xl);
   font-weight: 500;
   line-height: 1.2;
   color: var(--jm-colour-text);
 }
 
-.jm-coral-popover__summary {
+.jm-shelf-inspector__summary {
   margin: 0;
   font-size: var(--jm-font-size-sm);
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--jm-colour-text-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  max-width: 62ch;
 }
 
-.jm-coral-popover__foot {
+.jm-shelf-inspector__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-3);
+  margin-top: auto;
+  padding-top: var(--jm-space-3);
+  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  font-size: var(--jm-font-size-xs);
+}
+
+.jm-shelf-inspector__link {
+  font-size: var(--jm-font-size-sm);
+  font-weight: var(--jm-font-weight-semibold);
+  color: var(--jm-colour-link);
+  text-decoration: none;
+}
+
+.jm-shelf-inspector__link:hover {
+  color: var(--jm-colour-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Tactile 3D Flip Underside Maker's Mark */
+.jm-shelf-inspector__plaque {
+  display: flex;
+}
+
+.jm-shelf-flip-scene {
+  width: 100%;
+  min-height: 152px;
+  perspective: 900px;
+}
+
+.jm-shelf-flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 152px;
+  transform-style: preserve-3d;
+  transition: transform 440ms var(--jm-ease-emphasized);
+}
+
+.jm-shelf-flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.jm-shelf-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.jm-shelf-flip-face--back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+.jm-shelf-stamp {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
+  padding: var(--jm-space-4);
+  background-color: var(--jm-colour-surface-sunken);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-sm);
+}
+
+.jm-shelf-stamp--back {
+  border-color: var(--jm-colour-border-strong);
+}
+
+.jm-shelf-stamp__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--jm-space-2);
-  padding-top: var(--jm-space-2);
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  font-size: var(--jm-font-size-xs);
 }
 
-.jm-coral-popover__tools {
-  font-size: var(--jm-font-size-xs);
-  color: var(--jm-colour-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.jm-coral-popover__cta {
-  font-size: var(--jm-font-size-xs);
+.jm-shelf-stamp__label {
   font-weight: var(--jm-font-weight-semibold);
-  color: var(--jm-colour-link);
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.jm-coral-popover__cta:hover {
-  color: var(--jm-colour-link-hover);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/* ============================================================================
-   Pixel Sprites (Corals, Props, Calm Sea Life)
-   ============================================================================ */
-.jm-pixel-sprite {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  display: block;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.jm-reef-prop {
-  position: absolute;
-  transform: translate(-50%, -86%);
-  pointer-events: none;
-  filter: drop-shadow(0 4px 3px rgba(10, 34, 54, 0.25));
-}
-
-.jm-reef-prop--seagrass {
-  transform-origin: 50% 95%;
-  animation: coralSway 7s ease-in-out infinite;
-}
-
-.jm-reef-prop--bottle {
-  transform: translate(-50%, -84%) rotate(-8deg);
-}
-
-.jm-critter-track {
-  position: absolute;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.jm-critter-track--turtle {
-  animation: turtlePatrol 28s ease-in-out infinite;
-}
-
-.jm-critter-img--turtle {
-  filter: drop-shadow(0 5px 5px rgba(8, 28, 48, 0.24));
-}
-
-.jm-critter-track--jellyfish {
-  animation: jellyDrift 11s ease-in-out infinite;
-}
-
-.jm-critter-img--jellyfish {
-  transform-origin: 50% 35%;
-  animation: jellyPulse 3.6s ease-in-out infinite;
-}
-
-.jm-critter-track--clownfish {
-  animation: clownfishHover 9s ease-in-out infinite;
-}
-
-.jm-critter-track--crab {
-  transform: translate(-50%, -85%);
-  filter: drop-shadow(0 3px 3px rgba(10, 34, 54, 0.28));
-}
-
-/* Interactive Coral Nodes */
-.jm-coral-node {
-  --depth-scale: 1;
-  --device-scale: 1;
-  position: absolute;
-  transform: translate(-50%, -84%) scale(calc(var(--depth-scale) * var(--device-scale)));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-decoration: none;
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, filter 0.2s ease;
-}
-
-.jm-coral-node__sprite-wrap {
-  position: relative;
-  z-index: 1;
-  filter: drop-shadow(0 5px 4px rgba(10, 36, 56, 0.28));
-}
-
-.jm-coral-node:hover,
-.jm-coral-node:focus-visible,
-.jm-coral-node.is-highlighted {
-  transform: translate(-50%, -90%) scale(calc(var(--depth-scale) * var(--device-scale) * 1.1));
-  z-index: 45 !important;
-}
-
-.jm-coral-node:focus-visible {
-  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
-  outline-offset: 4px;
-  border-radius: var(--jm-radius-sm);
-}
-
-.jm-coral-node.is-dimmed {
-  opacity: 0.28;
-  filter: grayscale(0.42);
-}
-
-.jm-coral-node.is-dimmed:hover,
-.jm-coral-node.is-dimmed:focus-visible {
-  opacity: 0.94;
-  filter: none;
-}
-
-.jm-coral-node__ring {
-  position: absolute;
-  bottom: 18px;
-  width: 70%;
-  height: 12px;
-  border-radius: 9999px;
-  background: rgba(12, 38, 60, 0.26);
-  pointer-events: none;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.jm-coral-node.is-highlighted .jm-coral-node__ring {
-  background: rgba(94, 242, 214, 0.38);
-  box-shadow: 0 0 0 2px #5ef2d6;
-}
-
-.jm-coral-node__tag {
-  position: relative;
-  z-index: 2;
-  margin-top: -2px;
-  background-color: var(--jm-colour-surface);
   color: var(--jm-colour-text);
-  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
-  border-radius: var(--jm-radius-sm);
-  padding: 0.1rem 0.45rem;
-  font-family: var(--jm-font-family);
-  font-size: 11px;
-  font-weight: var(--jm-font-weight-semibold);
-  white-space: nowrap;
-  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-@media (max-width: 639px) {
-  .jm-coral-node {
-    --device-scale: 0.72;
-  }
-
-  .jm-coral-node__tag {
-    font-size: 10px;
-    max-width: 96px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+.jm-shelf-stamp__quote {
+  margin: 0;
+  font-family: var(--jm-font-family-heading);
+  font-style: italic;
+  font-size: var(--jm-font-size-md);
+  line-height: 1.45;
+  color: var(--jm-colour-text);
 }
 
-.labels-off .jm-coral-node__tag {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(4px);
+.jm-shelf-stamp__underside {
+  margin: 0;
+  font-size: var(--jm-font-size-sm);
+  line-height: 1.5;
+  color: var(--jm-colour-text-secondary);
 }
 
-.labels-off .jm-coral-node:hover .jm-coral-node__tag,
-.labels-off .jm-coral-node:focus-visible .jm-coral-node__tag,
-.labels-off .jm-coral-node.is-highlighted .jm-coral-node__tag {
-  opacity: 1;
-  transform: translateY(0);
+.jm-shelf-stamp__toggle {
+  align-self: flex-start;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: var(--jm-font-size-xs);
+  min-height: 2rem;
 }
 
-/* Night bioluminescent accents (default hidden in light mode) */
-.night-only {
-  display: none;
-}
-
-:root[data-theme="dark"] .night-only {
-  display: block;
-}
-
-:root[data-theme="dark"] .jm-coral-node__sprite-wrap,
-:root[data-theme="dark"] .jm-critter-img--jellyfish {
-  filter: drop-shadow(0 0 7px var(--bio-glow));
-}
-
-:root[data-theme="dark"] .jm-reef-prop--clam {
-  filter: drop-shadow(0 0 5px rgba(180, 240, 255, 0.55));
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .night-only {
-    display: block;
-  }
-
-  :root:not([data-theme="light"]) .jm-coral-node__sprite-wrap,
-  :root:not([data-theme="light"]) .jm-critter-img--jellyfish {
-    filter: drop-shadow(0 0 7px var(--bio-glow));
-  }
-
-  :root:not([data-theme="light"]) .jm-reef-prop--clam {
-    filter: drop-shadow(0 0 5px rgba(180, 240, 255, 0.55));
+@media (prefers-reduced-motion: reduce) {
+  .jm-iso-anim--keystone,
+  .jm-iso-anim--prism,
+  .jm-iso-anim--needle,
+  .jm-iso-anim--beam,
+  .jm-iso-anim--pendulum,
+  .jm-shelf-lamp__chain,
+  .jm-shelf-lamp__bulb,
+  .jm-shelf-flip-card {
+    transition: none;
   }
 }
 

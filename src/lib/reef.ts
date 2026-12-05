@@ -1,6 +1,7 @@
 export type CoralStage = 'polyp' | 'bud' | 'branch' | 'reef';
 export type CoralSpecies = 'staghorn' | 'fan' | 'anemone' | 'kelp' | 'brain';
 export type SpriteVariant = 'default' | 'alt';
+export type ArtefactKind = 'monoliths' | 'arch' | 'compass' | 'dispatch' | 'scales' | 'prism';
 
 export interface StageMeta {
   id: CoralStage;
