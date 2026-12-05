@@ -19,7 +19,6 @@ export interface VitrineController {
   inspect(slug: string): void;
   returnToShelf(): void;
   playActive(): string;
-  flipUnderside(): void;
   resetRotation(): void;
   setStageFilter(stage: string): void;
   setTheme(isDark: boolean): void;
@@ -36,7 +35,6 @@ const SHELF_THICKNESS = 0.12;
 const BASE_AZIMUTH = 0.42;
 const BASE_ELEVATION = 0.34;
 const CAMERA_DISTANCE = 18;
-const FLIP_UNDERSIDE_PITCH = THREE.MathUtils.degToRad(122);
 
 function resolveStageBackgroundColor(isDark: boolean): string {
   try {
@@ -301,21 +299,22 @@ export function createVitrineScene(
     shadowDiscs.set(key, disc);
   };
 
-  // Arrange projects and notes cleanly across the 2 balanced tiers
-  const projectItems = options.items.filter((i) => i.kind === 'project');
-  const noteItems = options.items.filter((i) => i.kind === 'note').slice(0, 3);
+  // Arrange project sculptures symmetrically across both vitrine tiers
+  const projectItems = options.items;
+  const computeTierSlots = (count: number): number[] => {
+    if (count <= 0) return [];
+    if (count === 1) return [0];
+    if (count === 2) return [-1.4, 1.4];
+    if (count === 3) return [-2.5, 0, 2.5];
+    return Array.from({ length: count }, (_, idx) => -2.6 + (idx / (count - 1)) * 5.2);
+  };
 
   const sculptures: SculptureHandle[] = [];
   const sculptureMap = new Map<string, SculptureHandle>();
 
   // Top tier: first 3 project sculptures centred symmetrically
   const topProjects = projectItems.slice(0, 3);
-  const topSlots =
-    topProjects.length === 1
-      ? [0]
-      : topProjects.length === 2
-        ? [-1.4, 1.4]
-        : [-2.5, 0, 2.5];
+  const topSlots = computeTierSlots(topProjects.length);
 
   topProjects.forEach((item, idx) => {
     const x = topSlots[idx] ?? 0;
@@ -327,21 +326,9 @@ export function createVitrineScene(
     addContactShadow(handle.slug, x, TOP_SHELF_Y, 0.06, 0.82, 0.82);
   });
 
-  // Bottom tier: remaining project sculptures + Field Note folios on far right
+  // Bottom tier: remaining project sculptures centred symmetrically
   const bottomProjects = projectItems.slice(3);
-  const hasBooks = noteItems.length > 0;
-  const bottomSlots =
-    bottomProjects.length === 3 && hasBooks
-      ? [-2.75, -0.45, 1.85]
-      : bottomProjects.map((_, idx) => {
-          const startX = -2.75;
-          const endX = hasBooks ? 1.85 : 2.75;
-          const t =
-            bottomProjects.length <= 1
-              ? 0.5
-              : idx / (bottomProjects.length - 1);
-          return startX + t * (endX - startX);
-        });
+  const bottomSlots = computeTierSlots(bottomProjects.length);
 
   bottomProjects.forEach((item, idx) => {
     const x = bottomSlots[idx] ?? 0;
@@ -351,30 +338,6 @@ export function createVitrineScene(
     sculptures.push(handle);
     sculptureMap.set(handle.slug, handle);
     addContactShadow(handle.slug, x, BOTTOM_SHELF_Y, 0.06, 0.82, 0.82);
-  });
-
-  // Monochrome studio folios standing upright on far right of bottom tier
-  const bookStartX = 3.25;
-  const bookStep = 0.34;
-  const bookYaws = [-0.06, 0.02, 0.08];
-  noteItems.forEach((item, idx) => {
-    const x = bookStartX + idx * bookStep;
-    const homePos = new THREE.Vector3(x, BOTTOM_SHELF_Y, 0.08);
-    const enriched: VitrineItemInput = {
-      ...item,
-      artefact: 'book',
-      bookColourIndex: item.bookColourIndex ?? idx,
-    };
-    const handle = buildSculpture(
-      enriched,
-      palette,
-      homePos,
-      bookYaws[idx % bookYaws.length],
-    );
-    scene.add(handle.group);
-    sculptures.push(handle);
-    sculptureMap.set(handle.slug, handle);
-    addContactShadow(handle.slug, x, BOTTOM_SHELF_Y, 0.08, 0.24, 0.44);
   });
 
   // Camera orbit & parallax state (Shelf Look-Around mode)
@@ -392,7 +355,6 @@ export function createVitrineScene(
   let targetInspectRotX = 0.14;
   let inspectVelY = 0;
   let inspectVelX = 0;
-  let isUndersideFlipped = false;
 
   // Shelf background opacity fade state
   let shelfOpacity = 1;
@@ -555,11 +517,6 @@ export function createVitrineScene(
         targetInspectRotX += rotDeltaX;
         inspectVelY = rotDeltaY * 32;
         inspectVelX = rotDeltaX * 32;
-        isUndersideFlipped =
-          Math.abs(
-            ((targetInspectRotX % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) -
-              FLIP_UNDERSIDE_PITCH,
-          ) < 0.7;
       } else {
         targetOrbitAzimuth = THREE.MathUtils.clamp(
           targetOrbitAzimuth - dx * 0.0055,
@@ -642,7 +599,6 @@ export function createVitrineScene(
     inspect(slug: string) {
       if (!sculptureMap.has(slug)) return;
       activeSlug = slug;
-      isUndersideFlipped = false;
       targetInspectRotY = 0.28;
       targetInspectRotX = 0.12;
       inspectRotY = 0.28;
@@ -658,7 +614,6 @@ export function createVitrineScene(
     returnToShelf() {
       if (!activeSlug) return;
       activeSlug = null;
-      isUndersideFlipped = false;
       inspectVelX = 0;
       inspectVelY = 0;
       container.style.touchAction = 'pan-y';
@@ -675,21 +630,8 @@ export function createVitrineScene(
       return status;
     },
 
-    flipUnderside() {
-      if (!activeSlug) return;
-      isUndersideFlipped = !isUndersideFlipped;
-      inspectVelX = 0;
-      inspectVelY = 0;
-      targetInspectRotX = isUndersideFlipped ? FLIP_UNDERSIDE_PITCH : 0.12;
-      if (isUndersideFlipped) {
-        targetInspectRotY =
-          Math.round(targetInspectRotY / (Math.PI * 2)) * Math.PI * 2;
-      }
-    },
-
     resetRotation() {
       if (activeSlug) {
-        isUndersideFlipped = false;
         inspectVelX = 0;
         inspectVelY = 0;
         targetInspectRotY = 0.28;
@@ -836,7 +778,7 @@ export function createVitrineScene(
         tmpQuatY.setFromAxisAngle(tmpCamUp, inspectRotY);
         tmpTargetQuat.copy(tmpQuatX).multiply(tmpQuatY);
 
-        tmpLocalCenter.set(0, s.kind === 'note' ? 0.46 : 0.54, 0);
+        tmpLocalCenter.set(0, 0.54, 0);
         tmpLocalCenter.multiplyScalar(activeScale).applyQuaternion(tmpTargetQuat);
         tmpTargetPos.copy(tmpWorldCenter).sub(tmpLocalCenter);
         tmpTargetScale.setScalar(activeScale);

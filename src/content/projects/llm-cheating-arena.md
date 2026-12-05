@@ -3,8 +3,6 @@ title: "Cheat Arena"
 stage: "prototype"
 artefact: "arena"
 order: 5
-plaque: "Scored on both skill and whether the model quietly cheated."
-underside: "Separating skill from honesty immediately exposed models that looked clever on a single leaderboard score by quietly gaming loopholes."
 plantedDate: "7 November 2026"
 summary: "A benchmark where LLMs play a warehouse game with hidden loopholes and get scored on both skill and honesty."
 decisions:

@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import ShelfHero from '../components/ShelfHero.astro';
-import IsometricArtefact from '../components/IsometricArtefact.astro';
 import Experience from '../components/Experience.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import profile from '../data/profile.json';
@@ -19,21 +18,6 @@ const noteEntries = await getCollection('notes');
 
 const stageOrder: Record<string, number> = { live: 0, mvp: 1, prototype: 2, idea: 3 };
 
-function extractExcerpt(markdown: string | undefined, fallback: string): string {
-  if (!markdown) return fallback;
-  const paragraphs = markdown
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter((block) => block && !block.startsWith('#') && !block.startsWith('```') && !block.startsWith('>') && !block.startsWith('- '));
-  const raw = paragraphs[0] || fallback;
-  const clean = raw
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/[`*_]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return clean.length > 180 ? `${clean.slice(0, 177).trimEnd()}...` : clean;
-}
-
 const sortedProjects = projectEntries
   .map((entry) => {
     const slug = entry.id.replace(/\.md$/, '');
@@ -47,8 +31,6 @@ const sortedProjects = projectEntries
       stageTagClass: stageMeta.tagClass,
       artefact: data.artefact ?? 'monoliths',
       order: data.order ?? 99,
-      plaque: data.plaque ?? data.summary,
-      underside: data.underside ?? `Built ${data.plantedDate}.`,
       plantedDate: data.plantedDate,
       summary: data.summary,
       leadTakeaway: data.takeaways?.[0] ?? null,
@@ -74,12 +56,9 @@ const activeStages = [...STAGES]
   }))
   .filter((stage) => stage.count > 0);
 
-const hasFeaturedFirstCard = projects.length % 2 === 1;
-
 const notes = noteEntries
   .map((entry) => {
     const slug = entry.id.replace(/\.md$/, '');
-    const fallback = `Field note on ${entry.data.tag.toLowerCase()} (${entry.data.date}).`;
     return {
       slug,
       title: entry.data.title,
@@ -87,15 +66,10 @@ const notes = noteEntries
       timestamp: Date.parse(entry.data.date) || 0,
       tag: entry.data.tag,
       projectSlug: entry.data.projectSlug ?? null,
-      excerpt: extractExcerpt(entry.body, fallback),
       href: `${baseUrl}notes/${slug}/`,
     };
   })
-  .sort((a, b) => b.timestamp - a.timestamp)
-  .map((n, idx) => ({
-    ...n,
-    code: `Note ${String(idx + 1).padStart(2, '0')}`,
-  }));
+  .sort((a, b) => b.timestamp - a.timestamp);
 
 const clientPayload = {
   projects: projects.map((p) => ({
@@ -106,30 +80,13 @@ const clientPayload = {
     stageLabel: p.stageLabel,
     stageTagClass: p.stageTagClass,
     artefact: p.artefact,
-    plaque: p.plaque,
-    underside: p.underside,
     summary: p.summary,
+    leadTakeaway: p.leadTakeaway,
     tools: p.tools,
     plantedDate: p.plantedDate,
+    demoUrl: p.demoUrl,
+    githubRepo: p.githubRepo,
     href: p.href,
-    kind: 'project',
-  })),
-  notes: notes.slice(0, 3).map((n, idx) => ({
-    slug: n.slug,
-    code: n.code,
-    title: n.title,
-    stage: 'note',
-    stageLabel: n.tag,
-    stageTagClass: 'jm-tag--info',
-    artefact: 'book',
-    bookIndex: idx,
-    plaque: `Pocket folio filed under ${n.tag}.`,
-    underside: `Published ${n.date}. Shelved beside the obsidian artefacts as a studio folio.`,
-    summary: n.excerpt,
-    tools: [n.tag, 'Field note'],
-    plantedDate: n.date,
-    href: n.href,
-    kind: 'note',
   })),
 };
 ---
@@ -139,124 +96,8 @@ const clientPayload = {
     <SiteHeader name={profile.name} baseUrl={baseUrl} currentPath="home" />
 
     <main id="main" class="jm-home-main">
-      <!-- Unboxed Carved-Obsidian 3D Studio Vitrine -->
-      <ShelfHero projects={projects} notes={notes} />
-
-      <!-- Selected Projects -->
-      <section id="projects" class="jm-chapter jm-container jm-container--wide">
-        <div class="jm-chapter__head">
-          <div>
-            <h2 class="jm-chapter__title">Selected projects</h2>
-            <p class="jm-secondary-text">
-              Inspect any obsidian artefact above or open a card below for architecture decisions, trade-offs, and lessons.
-            </p>
-          </div>
-          <span id="projects-count" class="jm-secondary-text jm-num" style="font-size: var(--jm-font-size-xs);">
-            {projects.length} projects
-          </span>
-        </div>
-
-        <div class="jm-stage-tabs jm-projects-filters" role="region" aria-label="Filter projects by stage">
-          <button
-            type="button"
-            class="jm-stage-tab is-active"
-            data-stage-filter="all"
-            aria-pressed="true"
-          >
-            <span>All</span>
-            <span class="jm-stage-tab__count">{projects.length}</span>
-          </button>
-          {activeStages.map((stage) => (
-            <button
-              type="button"
-              class="jm-stage-tab"
-              data-stage-filter={stage.id}
-              aria-pressed="false"
-            >
-              <span>{stage.label}</span>
-              <span class="jm-stage-tab__count">{stage.count}</span>
-            </button>
-          ))}
-        </div>
-
-        <div id="project-list" class="jm-project-grid">
-          {projects.map((p, idx) => (
-            <article
-              class={`jm-project-card${hasFeaturedFirstCard && idx === 0 ? ' jm-project-card--featured' : ''}`}
-              data-project-row={p.slug}
-              data-stage={p.stage}
-            >
-              <a
-                href={p.href}
-                class="jm-project-card__primary-link"
-                aria-label={`Open case study for ${p.title}`}
-              >
-                <span class="jm-project-card__thumb">
-                  <IsometricArtefact
-                    kind={p.artefact}
-                    stage={p.stage}
-                    size="thumb"
-                    idPrefix={`card-${p.slug}`}
-                  />
-                </span>
-                <span class="jm-project-card__body">
-                  <span class="jm-project-card__top">
-                    <span class="jm-project-card__heading">
-                      <span class="jm-project-card__title">{p.title}</span>
-                      <span class={`jm-tag ${p.stageTagClass}`}>{p.stageLabel}</span>
-                    </span>
-                    <span class="jm-project-card__arrow" aria-hidden="true">→</span>
-                  </span>
-                  <span class="jm-project-card__desc">{p.summary}</span>
-                  {p.leadTakeaway && (
-                    <span class="jm-project-card__takeaway">
-                      <span class="jm-project-card__takeaway-label">Lesson:</span> {p.leadTakeaway}
-                    </span>
-                  )}
-                </span>
-              </a>
-              <div class="jm-project-card__footer">
-                <span class="jm-project-card__meta">
-                  {p.tools.slice(0, 3).join(', ')}
-                </span>
-                <span class="jm-project-card__links">
-                  <button
-                    type="button"
-                    class="jm-project-card__link jm-project-card__inspect-btn"
-                    data-card-inspect={p.slug}
-                  >
-                    Inspect 3D ↑
-                  </button>
-                  {p.demoUrl && (
-                    <a
-                      href={p.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="jm-project-card__link"
-                    >
-                      Live site ↗
-                    </a>
-                  )}
-                  {p.githubRepo && (
-                    <a
-                      href={`https://github.com/${p.githubRepo}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="jm-project-card__link"
-                    >
-                      GitHub ↗
-                    </a>
-                  )}
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div id="project-empty" class="jm-empty-inline is-hidden">
-          <p class="jm-secondary-text">No projects in this stage yet. Select another stage above to view the rest.</p>
-        </div>
-      </section>
+      <!-- Unified Carved-Obsidian 3D Studio Vitrine & Scannable Project Index -->
+      <ShelfHero projects={projects} activeStages={activeStages} />
 
       <!-- About -->
       <section id="about" class="jm-chapter jm-container jm-container--wide">
@@ -345,24 +186,21 @@ const clientPayload = {
     const rawData = document.getElementById('shelf-data')?.textContent || '{}';
     const DATA = JSON.parse(rawData);
     const PROJECTS = DATA.projects || [];
-    const NOTES = DATA.notes || [];
-    const ALL_ITEMS = [...PROJECTS, ...NOTES];
+
+    const DEFAULT_HOVER_TEXT = `${PROJECTS.length} projects · Click a piece or select below to inspect`;
 
     let activeStage = 'all';
     let inspectedSlug: string | null = null;
-    let showingUnderside = false;
     let vitrine: VitrineController | null = null;
     let isFallbackMode = false;
 
     const stageEl = document.getElementById('shelf-stage');
-    const shelfSectionEl = document.getElementById('shelf');
     const canvasHost = document.getElementById('vitrine-canvas-host');
     const fallbackEl = document.getElementById('vitrine-fallback');
     const hoverLabelEl = document.getElementById('vitrine-hover-label');
     const inspectCardEl = document.getElementById('vitrine-inspect-card');
 
     const playBtn = document.getElementById('vitrine-play-btn');
-    const flipBtn = document.getElementById('vitrine-flip-btn');
     const returnBtn = document.getElementById('vitrine-return-btn');
 
     const emptyEl = document.getElementById('project-empty');
@@ -374,11 +212,12 @@ const clientPayload = {
     const inspMicro = document.getElementById('inspector-micro');
     const inspTitle = document.getElementById('inspector-title');
     const inspSummary = document.getElementById('inspector-summary');
+    const inspLessonWrap = document.getElementById('inspector-lesson-wrap');
+    const inspLesson = document.getElementById('inspector-lesson');
     const inspTools = document.getElementById('inspector-tools');
     const inspLink = document.getElementById('inspector-link');
-    const inspStampLabel = document.getElementById('inspector-stamp-label');
-    const inspPlaqueText = document.getElementById('inspector-plaque-text');
-    const inspUndersideText = document.getElementById('inspector-underside-text');
+    const inspDemoLink = document.getElementById('inspector-demo-link');
+    const inspGithubLink = document.getElementById('inspector-github-link');
 
     function isDarkTheme(): boolean {
       const attr = document.documentElement.getAttribute('data-theme');
@@ -387,20 +226,27 @@ const clientPayload = {
       return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
 
-    function syncUndersideUI() {
-      inspPlaqueText?.classList.toggle('is-hidden', showingUnderside);
-      inspUndersideText?.classList.toggle('is-hidden', !showingUnderside);
-      if (inspStampLabel) {
-        inspStampLabel.textContent = showingUnderside ? 'Underside stamp' : 'Shelf plaque';
-      }
-      if (flipBtn) {
-        flipBtn.textContent = showingUnderside ? 'Set upright' : 'Flip underside';
-        flipBtn.setAttribute('aria-pressed', String(showingUnderside));
-      }
+    function syncRowSelection(slug: string | null) {
+      document.querySelectorAll('[data-index-row]').forEach((row) => {
+        const active = Boolean(slug) && row.getAttribute('data-index-row') === slug;
+        row.classList.toggle('is-active', active);
+        if (slug) row.classList.remove('is-hovered');
+      });
+
+      document.querySelectorAll('[data-index-inspect]').forEach((btn) => {
+        const active = Boolean(slug) && btn.getAttribute('data-index-inspect') === slug;
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      document.querySelectorAll('[data-fallback-item]').forEach((btn) => {
+        const active = Boolean(slug) && btn.getAttribute('data-fallback-item') === slug;
+        btn.classList.toggle('is-selected', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
     }
 
     function populateSpecimenCard(slug: string, microFeedback = '') {
-      const item = ALL_ITEMS.find((entry: any) => entry.slug === slug);
+      const item = PROJECTS.find((entry: any) => entry.slug === slug);
       if (!item) return;
 
       if (inspStage) {
@@ -412,27 +258,42 @@ const clientPayload = {
       if (inspMicro) inspMicro.textContent = microFeedback;
       if (inspTitle) inspTitle.textContent = item.title;
       if (inspSummary) inspSummary.textContent = item.summary;
+
+      if (inspLessonWrap && inspLesson) {
+        const hasLesson = Boolean(item.leadTakeaway);
+        inspLessonWrap.classList.toggle('is-hidden', !hasLesson);
+        inspLesson.textContent = item.leadTakeaway || '';
+      }
+
       if (inspTools) inspTools.textContent = (item.tools || []).slice(0, 4).join(', ');
+
       if (inspLink) {
         inspLink.setAttribute('href', item.href);
-        inspLink.textContent = item.kind === 'note' ? 'Read field note →' : 'Open case study →';
+        inspLink.textContent = 'Open case study →';
       }
-      if (inspPlaqueText) inspPlaqueText.textContent = `“${item.plaque}”`;
-      if (inspUndersideText) inspUndersideText.textContent = item.underside;
 
-      document.querySelectorAll('[data-fallback-item]').forEach((btn) => {
-        const active = btn.getAttribute('data-fallback-item') === slug;
-        btn.classList.toggle('is-selected', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
+      if (inspDemoLink) {
+        if (item.demoUrl) {
+          inspDemoLink.setAttribute('href', item.demoUrl);
+          inspDemoLink.classList.remove('is-hidden');
+        } else {
+          inspDemoLink.classList.add('is-hidden');
+        }
+      }
 
-      syncUndersideUI();
+      if (inspGithubLink) {
+        if (item.githubRepo) {
+          inspGithubLink.setAttribute('href', `https://github.com/${item.githubRepo}`);
+          inspGithubLink.classList.remove('is-hidden');
+        } else {
+          inspGithubLink.classList.add('is-hidden');
+        }
+      }
+
+      syncRowSelection(slug);
     }
 
     function openInspectCard(slug: string | null) {
-      if (slug !== inspectedSlug) {
-        showingUnderside = false;
-      }
       inspectedSlug = slug;
       const inspecting = Boolean(slug);
 
@@ -442,20 +303,19 @@ const clientPayload = {
 
       if (hoverLabelEl) {
         hoverLabelEl.classList.toggle('is-hidden', inspecting || isFallbackMode);
+        if (!inspecting) hoverLabelEl.textContent = DEFAULT_HOVER_TEXT;
       }
 
       if (slug) {
         populateSpecimenCard(slug);
       } else {
-        showingUnderside = false;
-        syncUndersideUI();
+        if (inspMicro) inspMicro.textContent = '';
+        syncRowSelection(null);
       }
     }
 
     function inspectSlug(slug: string) {
-      if (vitrine) {
-        vitrine.inspect(slug);
-      }
+      vitrine?.inspect(slug);
       openInspectCard(slug);
     }
 
@@ -470,8 +330,8 @@ const clientPayload = {
 
     function applyFilters() {
       let visibleCount = 0;
-      document.querySelectorAll('[data-project-row]').forEach((row) => {
-        const slug = row.getAttribute('data-project-row');
+      document.querySelectorAll('[data-index-row]').forEach((row) => {
+        const slug = row.getAttribute('data-index-row');
         const project = PROJECTS.find((item: any) => item.slug === slug);
         const visible = project ? matchesFilters(project) : false;
         row.classList.toggle('is-hidden', !visible);
@@ -496,6 +356,13 @@ const clientPayload = {
         btn.setAttribute('aria-pressed', String(active));
       });
 
+      if (inspectedSlug) {
+        const current = PROJECTS.find((item: any) => item.slug === inspectedSlug);
+        if (!current || !matchesFilters(current)) {
+          returnToShelf();
+        }
+      }
+
       vitrine?.setStageFilter(activeStage);
     }
 
@@ -504,9 +371,6 @@ const clientPayload = {
       canvasHost?.classList.add('is-hidden');
       hoverLabelEl?.classList.add('is-hidden');
       fallbackEl?.classList.remove('is-hidden');
-      document.querySelectorAll('[data-card-inspect]').forEach((btn) => {
-        btn.textContent = 'Inspect ↑';
-      });
     }
 
     async function mountVitrine() {
@@ -520,16 +384,12 @@ const clientPayload = {
 
       try {
         const { createVitrineScene } = await import('../lib/vitrine-scene');
-        const vitrineItems: VitrineItemInput[] = ALL_ITEMS.map((item: any) => ({
+        const vitrineItems: VitrineItemInput[] = PROJECTS.map((item: any) => ({
           slug: item.slug,
           code: item.code,
           title: item.title,
-          kind: item.kind,
           stage: item.stage,
           artefact: item.artefact,
-          plaque: item.plaque,
-          underside: item.underside,
-          bookIndex: item.bookIndex,
         }));
 
         vitrine = createVitrineScene(canvasHost, {
@@ -542,12 +402,19 @@ const clientPayload = {
             populateSpecimenCard(slug, status);
           },
           onHoverChange: (slug) => {
+            document.querySelectorAll('[data-index-row]').forEach((row) => {
+              row.classList.toggle(
+                'is-hovered',
+                !inspectedSlug && Boolean(slug) && row.getAttribute('data-index-row') === slug,
+              );
+            });
+
             if (!hoverLabelEl || inspectedSlug || isFallbackMode) return;
             if (!slug) {
-              hoverLabelEl.textContent = `${PROJECTS.length} obsidian artefacts · Click any piece to inspect`;
+              hoverLabelEl.textContent = DEFAULT_HOVER_TEXT;
               return;
             }
-            const item = ALL_ITEMS.find((entry: any) => entry.slug === slug);
+            const item = PROJECTS.find((entry: any) => entry.slug === slug);
             if (item) {
               hoverLabelEl.textContent = `${item.title} · ${item.stageLabel} · Click to inspect`;
             }
@@ -565,21 +432,8 @@ const clientPayload = {
       if (status) populateSpecimenCard(inspectedSlug, status);
     });
 
-    flipBtn?.addEventListener('click', () => {
-      showingUnderside = !showingUnderside;
-      vitrine?.flipUnderside();
-      syncUndersideUI();
-    });
-
     returnBtn?.addEventListener('click', () => {
       returnToShelf();
-    });
-
-    document.querySelectorAll('[data-a11y-inspect]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const slug = btn.getAttribute('data-a11y-inspect');
-        if (slug) inspectSlug(slug);
-      });
     });
 
     document.querySelectorAll('[data-fallback-item]').forEach((btn) => {
@@ -589,25 +443,39 @@ const clientPayload = {
       });
     });
 
-    document.querySelectorAll('[data-card-inspect]').forEach((btn) => {
+    document.querySelectorAll('[data-index-inspect]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const slug = btn.getAttribute('data-card-inspect');
+        const slug = btn.getAttribute('data-index-inspect');
         if (!slug) return;
-        shelfSectionEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (inspectedSlug === slug) {
+          returnToShelf();
+          return;
+        }
+        const rect = stageEl?.getBoundingClientRect();
+        if (rect && (rect.top < 16 || rect.top > window.innerHeight * 0.65)) {
+          stageEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
         inspectSlug(slug);
       });
     });
 
-    // Two-way highlight: hovering a project card highlights its sculpture on the 3D shelf
-    document.querySelectorAll('[data-project-row]').forEach((row) => {
-      const slug = row.getAttribute('data-project-row');
+    // Two-way highlight: hovering an index row highlights its sculpture on the 3D shelf
+    document.querySelectorAll('[data-index-row]').forEach((row) => {
+      const slug = row.getAttribute('data-index-row');
       row.addEventListener('mouseenter', () => {
-        if (!inspectedSlug && slug) {
-          vitrine?.highlightSlug(slug);
+        if (inspectedSlug || !slug) return;
+        vitrine?.highlightSlug(slug);
+        const item = PROJECTS.find((entry: any) => entry.slug === slug);
+        if (hoverLabelEl && !isFallbackMode && item) {
+          hoverLabelEl.textContent = `${item.title} · ${item.stageLabel} · Click to inspect`;
         }
       });
       row.addEventListener('mouseleave', () => {
-        if (!inspectedSlug) vitrine?.highlightSlug(null);
+        if (inspectedSlug) return;
+        vitrine?.highlightSlug(null);
+        if (hoverLabelEl && !isFallbackMode) {
+          hoverLabelEl.textContent = DEFAULT_HOVER_TEXT;
+        }
       });
     });
 

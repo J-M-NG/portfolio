@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type VitrineStage = 'idea' | 'prototype' | 'mvp' | 'live' | 'note';
+export type VitrineStage = 'idea' | 'prototype' | 'mvp' | 'live';
 
 export type VitrineArtefact =
   | 'monoliths'
@@ -8,26 +8,19 @@ export type VitrineArtefact =
   | 'tiles'
   | 'dispatch'
   | 'prism'
-  | 'arena'
-  | 'book';
+  | 'arena';
 
 export interface VitrineItemInput {
   slug: string;
   code?: string;
   title: string;
-  kind: 'project' | 'note';
   stage: VitrineStage;
   artefact: VitrineArtefact;
-  plaque?: string;
-  underside?: string;
-  bookColourIndex?: number;
-  bookIndex?: number;
 }
 
 export interface SculptureHandle {
   group: THREE.Group;
   slug: string;
-  kind: 'project' | 'note';
   stage: VitrineStage;
   homePosition: THREE.Vector3;
   homeRotationY: number;
@@ -322,158 +315,6 @@ function enableShadows(obj: THREE.Object3D, cast = true, receive = true): void {
   });
 }
 
-function createUndersideTexture(
-  plaqueText: string,
-  markText: string,
-  stageLabel: string,
-): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    // Laser-etched dark slate ground
-    ctx.fillStyle = '#13161b';
-    ctx.fillRect(0, 0, 512, 512);
-
-    // Brushed machining lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-    ctx.lineWidth = 1;
-    for (let y = 8; y < 512; y += 6) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(512, y);
-      ctx.stroke();
-    }
-
-    // Double silver border
-    ctx.strokeStyle = '#b8c4d4';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(26, 26, 460, 460);
-
-    ctx.strokeStyle = 'rgba(184, 196, 212, 0.42)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(42, 42, 428, 428);
-
-    // Corner registration ticks
-    const tick = 16;
-    ctx.strokeStyle = '#b8c4d4';
-    ctx.lineWidth = 2.5;
-    const corners: [number, number, number, number][] = [
-      [56, 56, 1, 1],
-      [456, 56, -1, 1],
-      [56, 456, 1, -1],
-      [456, 456, -1, -1],
-    ];
-    for (const [cx, cy, dx, dy] of corners) {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy + dy * tick);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx + dx * tick, cy);
-      ctx.stroke();
-    }
-
-    // Studio diamond hallmark
-    ctx.save();
-    ctx.translate(256, 108);
-    ctx.strokeStyle = '#b8c4d4';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(0, -18);
-    ctx.lineTo(18, 0);
-    ctx.lineTo(0, 18);
-    ctx.lineTo(-18, 0);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.fillStyle = '#b8c4d4';
-    ctx.beginPath();
-    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Catalogue code
-    ctx.fillStyle = '#9fb0c7';
-    ctx.font = '600 26px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(plaqueText.toUpperCase(), 256, 174);
-
-    // Thin divider rule
-    ctx.strokeStyle = 'rgba(184, 196, 212, 0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(116, 214);
-    ctx.lineTo(396, 214);
-    ctx.stroke();
-
-    // Main title stamp wrapped cleanly
-    ctx.fillStyle = '#eef2f7';
-    ctx.font = '600 32px ui-monospace, SFMono-Regular, Menlo, monospace';
-    const words = markText.toUpperCase().split(/\s+/);
-    const lines: string[] = [];
-    let current = '';
-    for (const word of words) {
-      const next = current ? `${current} ${word}` : word;
-      if (ctx.measureText(next).width > 360 && current) {
-        lines.push(current);
-        current = word;
-      } else {
-        current = next;
-      }
-    }
-    if (current) lines.push(current);
-
-    const visibleLines = lines.slice(0, 2);
-    const baseLineY = visibleLines.length === 1 ? 278 : 262;
-    visibleLines.forEach((line, idx) => {
-      ctx.fillText(line, 256, baseLineY + idx * 42);
-    });
-
-    // Stage stamp
-    ctx.fillStyle = 'rgba(159, 176, 199, 0.88)';
-    ctx.font = '500 20px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(`STAGE · ${stageLabel.toUpperCase()}`, 256, 368);
-
-    // Bottom maker hallmark
-    ctx.fillStyle = 'rgba(238, 242, 247, 0.56)';
-    ctx.font = '500 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText('M. NG · LONDON', 256, 424);
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-function addUndersidePlate(
-  parent: THREE.Group,
-  scoped: ScopedMaterials,
-  item: VitrineItemInput,
-  size: number,
-  yOffset = -0.002,
-): void {
-  const plaque = `${(item.code || 'NO. 01').toUpperCase()} · 2026`;
-  const mark = item.title;
-  const texture = createUndersideTexture(plaque, mark, item.stage);
-
-  const plateMat = new THREE.MeshStandardMaterial({
-    map: texture,
-    roughness: 0.58,
-    metalness: 0.24,
-  });
-  scoped.addCustom(plateMat);
-
-  const plateMesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), plateMat);
-  plateMesh.rotation.x = Math.PI / 2;
-  plateMesh.position.y = yOffset;
-  plateMesh.castShadow = false;
-  plateMesh.receiveShadow = false;
-  parent.add(plateMesh);
-}
-
 function buildStagePlinth(
   group: THREE.Group,
   scoped: ScopedMaterials,
@@ -507,7 +348,6 @@ function buildStagePlinth(
     addCrispEdges(cap, scoped);
     group.add(cap);
 
-    addUndersidePlate(group, scoped, item, 0.96, -0.002);
     return plinthHeight + 0.018;
   }
 
@@ -523,7 +363,6 @@ function buildStagePlinth(
     addCrispEdges(slab, scoped);
     group.add(slab);
 
-    addUndersidePlate(group, scoped, item, 0.92, -0.002);
     return plinthHeight;
   }
 
@@ -544,7 +383,6 @@ function buildStagePlinth(
   pad.position.y = 0.006;
   group.add(pad);
 
-  addUndersidePlate(group, scoped, item, 0.86, -0.002);
   return plinthHeight;
 }
 
@@ -1285,118 +1123,6 @@ function buildArenaSculpture(
   };
 }
 
-function buildBookSculpture(
-  group: THREE.Group,
-  scoped: ScopedMaterials,
-  item: VitrineItemInput,
-): { play: () => string; update: (dt: number, elapsed: number) => void } {
-  const isAlternate = (item.bookColourIndex ?? 0) % 2 === 1;
-  const coverMat = scoped.get<THREE.MeshStandardMaterial>(
-    isAlternate ? 'graphite' : 'obsidian',
-  );
-  const pages = scoped.get<THREE.MeshStandardMaterial>('alabaster');
-  const silver = scoped.get<THREE.MeshStandardMaterial>('silver');
-
-  const bookHeight = 0.94;
-  const bookDepth = 0.64;
-  const bookThickness = 0.2;
-  const coverThickness = 0.026;
-
-  // Inner alabaster page block
-  const pageBlock = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      bookThickness - coverThickness * 2,
-      bookHeight - 0.05,
-      bookDepth - 0.04,
-    ),
-    pages,
-  );
-  pageBlock.position.set(0, bookHeight / 2, 0.01);
-  group.add(pageBlock);
-
-  // Back cover board
-  const backCover = new THREE.Mesh(
-    new THREE.BoxGeometry(coverThickness, bookHeight, bookDepth),
-    coverMat,
-  );
-  backCover.position.set(
-    -bookThickness / 2 + coverThickness / 2,
-    bookHeight / 2,
-    0,
-  );
-  addCrispEdges(backCover, scoped);
-  group.add(backCover);
-
-  // Spine facing +Z (front of shelf)
-  const spineMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(bookThickness, bookHeight, 0.035),
-    coverMat,
-  );
-  spineMesh.position.set(0, bookHeight / 2, bookDepth / 2 - 0.015);
-  addCrispEdges(spineMesh, scoped);
-  group.add(spineMesh);
-
-  // Spine ribs + thin silver index bands
-  const ribYs = [bookHeight * 0.2, bookHeight * 0.5, bookHeight * 0.8];
-  for (const ry of ribYs) {
-    const rib = new THREE.Mesh(
-      new THREE.BoxGeometry(bookThickness + 0.012, 0.02, 0.02),
-      coverMat,
-    );
-    rib.position.set(0, ry, bookDepth / 2 + 0.004);
-    group.add(rib);
-  }
-
-  const topBand = new THREE.Mesh(
-    new THREE.BoxGeometry(bookThickness + 0.008, 0.018, 0.012),
-    silver,
-  );
-  topBand.position.set(0, bookHeight * 0.72, bookDepth / 2 + 0.004);
-  group.add(topBand);
-
-  const bottomBand = new THREE.Mesh(
-    new THREE.BoxGeometry(bookThickness + 0.008, 0.012, 0.012),
-    silver,
-  );
-  bottomBand.position.set(0, bookHeight * 0.28, bookDepth / 2 + 0.004);
-  group.add(bottomBand);
-
-  // Hinged front cover group
-  const coverHinge = new THREE.Group();
-  coverHinge.position.set(
-    bookThickness / 2 - coverThickness / 2,
-    bookHeight / 2,
-    bookDepth / 2 - 0.015,
-  );
-
-  const frontCover = new THREE.Mesh(
-    new THREE.BoxGeometry(coverThickness, bookHeight, bookDepth),
-    coverMat,
-  );
-  frontCover.position.set(0, 0, -bookDepth / 2 + 0.015);
-  addCrispEdges(frontCover, scoped);
-  coverHinge.add(frontCover);
-
-  group.add(coverHinge);
-
-  addUndersidePlate(group, scoped, item, 0.17, -0.002);
-
-  let opened = false;
-  let openProgress = 0;
-
-  return {
-    play() {
-      opened = !opened;
-      return opened ? 'Opened folio' : 'Closed folio';
-    },
-    update(dt: number) {
-      const target = opened ? 1 : 0;
-      openProgress += (target - openProgress) * (1 - Math.exp(-dt * 8));
-      coverHinge.rotation.y = openProgress * 0.58;
-    },
-  };
-}
-
 export function buildSculpture(
   item: VitrineItemInput,
   palette: VitrineMaterialPalette,
@@ -1405,42 +1131,38 @@ export function buildSculpture(
 ): SculptureHandle {
   const group = new THREE.Group();
   group.name = `sculpture:${item.slug}`;
-  group.userData = { slug: item.slug, kind: item.kind };
+  group.userData = { slug: item.slug };
 
   const scoped = createScopedMaterials(palette);
+  const topY = buildStagePlinth(group, scoped, item);
 
   let mechanism: {
     play: () => string;
     update: (dt: number, elapsed: number) => void;
   };
 
-  if (item.artefact === 'book' || item.kind === 'note') {
-    mechanism = buildBookSculpture(group, scoped, item);
-  } else {
-    const topY = buildStagePlinth(group, scoped, item);
-    switch (item.artefact) {
-      case 'monoliths':
-        mechanism = buildMonolithsSculpture(group, scoped, topY);
-        break;
-      case 'layers':
-        mechanism = buildLayersSculpture(group, scoped, topY);
-        break;
-      case 'tiles':
-        mechanism = buildTilesSculpture(group, scoped, topY);
-        break;
-      case 'dispatch':
-        mechanism = buildDispatchSculpture(group, scoped, topY);
-        break;
-      case 'prism':
-        mechanism = buildPrismSculpture(group, scoped, topY);
-        break;
-      case 'arena':
-        mechanism = buildArenaSculpture(group, scoped, topY);
-        break;
-      default:
-        mechanism = buildMonolithsSculpture(group, scoped, topY);
-        break;
-    }
+  switch (item.artefact) {
+    case 'monoliths':
+      mechanism = buildMonolithsSculpture(group, scoped, topY);
+      break;
+    case 'layers':
+      mechanism = buildLayersSculpture(group, scoped, topY);
+      break;
+    case 'tiles':
+      mechanism = buildTilesSculpture(group, scoped, topY);
+      break;
+    case 'dispatch':
+      mechanism = buildDispatchSculpture(group, scoped, topY);
+      break;
+    case 'prism':
+      mechanism = buildPrismSculpture(group, scoped, topY);
+      break;
+    case 'arena':
+      mechanism = buildArenaSculpture(group, scoped, topY);
+      break;
+    default:
+      mechanism = buildMonolithsSculpture(group, scoped, topY);
+      break;
   }
 
   enableShadows(group, true, true);
@@ -1450,7 +1172,6 @@ export function buildSculpture(
   return {
     group,
     slug: item.slug,
-    kind: item.kind,
     stage: item.stage,
     homePosition: homePosition.clone(),
     homeRotationY,

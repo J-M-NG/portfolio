@@ -11,8 +11,6 @@ const projects = defineCollection({
       .optional()
       .default('monoliths'),
     order: z.number().optional(),
-    plaque: z.string().optional(),
-    underside: z.string().optional(),
     plantedDate: z.string(),
     summary: z.string(),
     decisions: z.array(z.string()).optional().default([]),
