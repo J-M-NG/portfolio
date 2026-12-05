@@ -19,6 +19,21 @@ const noteEntries = await getCollection('notes');
 
 const stageOrder: Record<string, number> = { reef: 0, branch: 1, bud: 2, polyp: 3 };
 
+function extractExcerpt(markdown: string | undefined, fallback: string): string {
+  if (!markdown) return fallback;
+  const paragraphs = markdown
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter((block) => block && !block.startsWith('#') && !block.startsWith('```') && !block.startsWith('>') && !block.startsWith('- '));
+  const raw = paragraphs[0] || fallback;
+  const clean = raw
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[`*_]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return clean.length > 180 ? `${clean.slice(0, 177).trimEnd()}...` : clean;
+}
+
 const sortedProjects = projectEntries
   .map((entry) => {
     const slug = entry.id.replace(/\.md$/, '');
@@ -51,7 +66,8 @@ const projects = sortedProjects.map((p, idx) => ({
 const activeStages = [...STAGES]
   .reverse()
   .map((stage) => ({
-    ...stage,
+    id: stage.id,
+    label: stage.label,
     count: projects.filter((p) => p.stage === stage.id).length,
   }))
   .filter((stage) => stage.count > 0);
@@ -59,15 +75,20 @@ const activeStages = [...STAGES]
 const hasFeaturedFirstCard = projects.length % 2 === 1;
 
 const notes = noteEntries
-  .map((entry) => ({
-    slug: entry.id.replace(/\.md$/, ''),
-    title: entry.data.title,
-    date: entry.data.date,
-    timestamp: Date.parse(entry.data.date) || 0,
-    tag: entry.data.tag,
-    projectSlug: entry.data.projectSlug ?? null,
-    href: `${baseUrl}notes/${entry.id.replace(/\.md$/, '')}/`,
-  }))
+  .map((entry) => {
+    const slug = entry.id.replace(/\.md$/, '');
+    const fallback = `Field note on ${entry.data.tag.toLowerCase()} (${entry.data.date}).`;
+    return {
+      slug,
+      title: entry.data.title,
+      date: entry.data.date,
+      timestamp: Date.parse(entry.data.date) || 0,
+      tag: entry.data.tag,
+      projectSlug: entry.data.projectSlug ?? null,
+      excerpt: extractExcerpt(entry.body, fallback),
+      href: `${baseUrl}notes/${slug}/`,
+    };
+  })
   .sort((a, b) => b.timestamp - a.timestamp)
   .map((n, idx) => ({
     ...n,
@@ -82,6 +103,7 @@ const clientPayload = {
     stage: p.stage,
     stageLabel: p.stageLabel,
     stageTagClass: p.stageTagClass,
+    artefact: p.artefact,
     plaque: p.plaque,
     underside: p.underside,
     summary: p.summary,
@@ -97,9 +119,10 @@ const clientPayload = {
     stage: 'note',
     stageLabel: n.tag,
     stageTagClass: 'jm-tag--info',
-    plaque: `Field note filed under ${n.tag}.`,
-    underside: `Published ${n.date}. Shelved beside the project artefacts as a pocket notebook.`,
-    summary: `Field note on ${n.tag.toLowerCase()} (${n.date}). Open the full note to read the write-up.`,
+    artefact: 'book',
+    plaque: `Pocket notebook filed under ${n.tag}.`,
+    underside: `Published ${n.date}. Pulled from the right-hand field note stack on the shelf.`,
+    summary: n.excerpt,
     tools: [n.tag, 'Field note'],
     plantedDate: n.date,
     href: n.href,
@@ -114,7 +137,7 @@ const clientPayload = {
 
     <main id="main" class="jm-home-main">
       <!-- Isometric Studio Shelf Hero -->
-      <ShelfHero projects={projects} notes={notes} />
+      <ShelfHero projects={projects} notes={notes} activeStages={activeStages} />
 
       <!-- Selected Projects -->
       <section id="projects" class="jm-chapter jm-container jm-container--wide">
@@ -166,7 +189,12 @@ const clientPayload = {
                 aria-label={`Open case study for ${p.title}`}
               >
                 <span class="jm-reef-card__thumb">
-                  <IsometricArtefact kind={p.artefact} size="thumb" />
+                  <IsometricArtefact
+                    kind={p.artefact}
+                    stage={p.stage}
+                    size="thumb"
+                    idPrefix={`card-${p.slug}`}
+                  />
                 </span>
                 <span class="jm-reef-card__body">
                   <span class="jm-reef-card__top">
@@ -305,8 +333,27 @@ const clientPayload = {
     let activeStage = 'all';
     let selectedSlug = PROJECTS[0]?.slug || null;
     let showingUnderside = false;
-    const flapStates = ['CLAIMED', 'IN REV', 'VERIFIED', 'IDLE'];
-    let flapIndex = 0;
+
+    // Per-sculpture tactile click state
+    const flapStates = ['CLAIMED', 'IN REV', 'VERIFIED', 'MERGED'];
+    const compassHeadings = [
+      { angle: 36, label: 'Heading NE' },
+      { angle: 128, label: 'Heading SE' },
+      { angle: 235, label: 'Heading SW' },
+      { angle: 318, label: 'Heading NW' },
+    ];
+    const scaleStates = [
+      { tilt: -8, label: 'Tipped: Skill' },
+      { tilt: 7, label: 'Tipped: Honesty' },
+      { tilt: 0, label: 'Balanced' },
+    ];
+    const pendulumStates = [14, -14, 7, -7];
+    let flapIdx = 0;
+    let compassIdx = 0;
+    let scaleIdx = 0;
+    let pendulumIdx = 0;
+    let keystoneLifted = false;
+    let prismStep = 0;
 
     const emptyEl = document.getElementById('project-empty');
     const countEl = document.getElementById('projects-count');
@@ -316,16 +363,18 @@ const clientPayload = {
     const inspStage = document.getElementById('inspector-stage');
     const inspCode = document.getElementById('inspector-code');
     const inspDate = document.getElementById('inspector-date');
+    const inspMicro = document.getElementById('inspector-micro');
     const inspTitle = document.getElementById('inspector-title');
     const inspSummary = document.getElementById('inspector-summary');
     const inspTools = document.getElementById('inspector-tools');
     const inspLink = document.getElementById('inspector-link');
     const inspStampBox = document.getElementById('inspector-stamp-box');
-    const inspStampLabel = document.getElementById('inspector-stamp-label');
     const inspStampCode = document.getElementById('inspector-stamp-code');
+    const inspStampCodeBack = document.getElementById('inspector-stamp-code-back');
     const inspPlaqueText = document.getElementById('inspector-plaque-text');
     const inspUndersideText = document.getElementById('inspector-underside-text');
     const inspFlipBtn = document.getElementById('inspector-flip-btn');
+    const inspUnflipBtn = document.getElementById('inspector-unflip-btn');
 
     function isDarkTheme() {
       const attr = document.documentElement.getAttribute('data-theme');
@@ -359,25 +408,72 @@ const clientPayload = {
     });
 
     function syncUndersideView() {
-      if (!inspStampBox || !inspPlaqueText || !inspUndersideText || !inspFlipBtn || !inspStampLabel) return;
+      if (!inspStampBox || !inspFlipBtn) return;
       inspStampBox.setAttribute('data-flipped', String(showingUnderside));
-      inspPlaqueText.classList.toggle('is-hidden', showingUnderside);
-      inspUndersideText.classList.toggle('is-hidden', !showingUnderside);
-      inspStampLabel.textContent = showingUnderside ? 'Underside stamp' : 'Shelf plaque';
-      inspFlipBtn.textContent = showingUnderside ? '← Back to plaque' : 'Check underside stamp →';
+      inspStampBox.classList.toggle('is-flipped', showingUnderside);
       inspFlipBtn.setAttribute('aria-expanded', String(showingUnderside));
     }
 
-    function selectShelfItem(slug) {
+    function triggerSculpturePlay(slug, btnEl) {
+      const artefact = btnEl?.getAttribute('data-artefact');
+      if (!btnEl || !artefact) return '';
+
+      if (artefact === 'dispatch') {
+        const flap = btnEl.querySelector('[data-flap-display="true"]');
+        flapIdx = (flapIdx + 1) % flapStates.length;
+        const nextLabel = flapStates[flapIdx];
+        if (flap) flap.textContent = nextLabel;
+        return `Board: ${nextLabel}`;
+      }
+
+      if (artefact === 'compass') {
+        compassIdx = (compassIdx + 1) % compassHeadings.length;
+        const next = compassHeadings[compassIdx];
+        btnEl.style.setProperty('--needle-angle', `${next.angle}deg`);
+        return next.label;
+      }
+
+      if (artefact === 'scales') {
+        scaleIdx = (scaleIdx + 1) % scaleStates.length;
+        const next = scaleStates[scaleIdx];
+        btnEl.style.setProperty('--beam-tilt', `${next.tilt}deg`);
+        return next.label;
+      }
+
+      if (artefact === 'monoliths') {
+        keystoneLifted = !keystoneLifted;
+        btnEl.style.setProperty('--keystone-lift', keystoneLifted ? '-9px' : '-2px');
+        return keystoneLifted ? 'Keystone lifted' : 'Keystone locked';
+      }
+
+      if (artefact === 'arch') {
+        pendulumIdx = (pendulumIdx + 1) % pendulumStates.length;
+        const deg = pendulumStates[pendulumIdx];
+        btnEl.style.setProperty('--pendulum-angle', `${deg}deg`);
+        return 'Pendulum swung';
+      }
+
+      if (artefact === 'prism') {
+        prismStep = (prismStep + 1) % 2;
+        btnEl.style.setProperty('--prism-lift', prismStep ? '-7px' : '0px');
+        return prismStep ? 'Context loaded' : 'Vault resting';
+      }
+
+      return '';
+    }
+
+    function selectShelfItem(slug, { interactiveClick = false, sourceBtn = null } = {}) {
       const item = ALL_ITEMS.find((entry) => entry.slug === slug);
       if (!item) return;
 
-      if (slug === 'agent-message-board') {
-        const flap = document.querySelector('[data-flap-display="true"]');
-        if (flap) {
-          flapIndex = (flapIndex + 1) % flapStates.length;
-          flap.textContent = flapStates[flapIndex];
-        }
+      const btnEl =
+        sourceBtn ||
+        document.querySelector(`[data-shelf-item="${slug}"]`) ||
+        document.querySelector(`[data-shelf-note="${slug}"]`);
+
+      let microFeedback = '';
+      if (interactiveClick && item.kind === 'project') {
+        microFeedback = triggerSculpturePlay(slug, btnEl);
       }
 
       if (slug !== selectedSlug) {
@@ -387,11 +483,6 @@ const clientPayload = {
 
       document.querySelectorAll('[data-shelf-item]').forEach((btn) => {
         const active = btn.getAttribute('data-shelf-item') === slug;
-        btn.classList.toggle('is-selected', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-      document.querySelectorAll('[data-shelf-plaque]').forEach((btn) => {
-        const active = btn.getAttribute('data-shelf-plaque') === slug;
         btn.classList.toggle('is-selected', active);
         btn.setAttribute('aria-pressed', String(active));
       });
@@ -407,6 +498,7 @@ const clientPayload = {
       }
       if (inspCode) inspCode.textContent = item.code;
       if (inspDate) inspDate.textContent = item.plantedDate;
+      if (inspMicro) inspMicro.textContent = microFeedback ? `· ${microFeedback}` : '';
       if (inspTitle) inspTitle.textContent = item.title;
       if (inspSummary) inspSummary.textContent = item.summary;
       if (inspTools) inspTools.textContent = (item.tools || []).slice(0, 4).join(', ');
@@ -415,6 +507,7 @@ const clientPayload = {
         inspLink.textContent = item.kind === 'note' ? 'Read field note →' : 'Open case study →';
       }
       if (inspStampCode) inspStampCode.textContent = item.code;
+      if (inspStampCodeBack) inspStampCodeBack.textContent = item.code;
       if (inspPlaqueText) inspPlaqueText.textContent = `“${item.plaque}”`;
       if (inspUndersideText) inspUndersideText.textContent = item.underside;
 
@@ -435,7 +528,7 @@ const clientPayload = {
         if (visible) visibleCount += 1;
       });
 
-      document.querySelectorAll('[data-shelf-item], [data-shelf-plaque]').forEach((el) => {
+      document.querySelectorAll('[data-shelf-item]').forEach((el) => {
         const stage = el.getAttribute('data-stage');
         const dimmed = activeStage !== 'all' && stage !== activeStage;
         el.classList.toggle('is-dimmed', dimmed);
@@ -454,36 +547,69 @@ const clientPayload = {
       });
     }
 
+    // Bind shelf sculptures and Field Note books
     document.querySelectorAll('[data-shelf-item]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slug = btn.getAttribute('data-shelf-item');
-        if (slug) selectShelfItem(slug);
-      });
-    });
-
-    document.querySelectorAll('[data-shelf-plaque]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const slug = btn.getAttribute('data-shelf-plaque');
-        if (slug) selectShelfItem(slug);
+        if (slug) selectShelfItem(slug, { interactiveClick: true, sourceBtn: btn });
       });
     });
 
     document.querySelectorAll('[data-shelf-note]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slug = btn.getAttribute('data-shelf-note');
-        if (slug) selectShelfItem(slug);
+        if (slug) selectShelfItem(slug, { interactiveClick: true, sourceBtn: btn });
       });
     });
 
-    inspFlipBtn?.addEventListener('click', () => {
-      showingUnderside = !showingUnderside;
-      syncUndersideView();
+    // Roving Left/Right arrow-key navigation across the shelf
+    const shelfNavItems = Array.from(document.querySelectorAll('[data-shelf-nav]'));
+    shelfNavItems.forEach((item, index) => {
+      item.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const delta = e.key === 'ArrowRight' ? 1 : -1;
+        const nextItem = shelfNavItems[(index + delta + shelfNavItems.length) % shelfNavItems.length];
+        if (nextItem instanceof HTMLElement) {
+          nextItem.focus();
+          const projSlug = nextItem.getAttribute('data-shelf-item');
+          const noteSlug = nextItem.getAttribute('data-shelf-note');
+          if (projSlug) selectShelfItem(projSlug);
+          else if (noteSlug) selectShelfItem(noteSlug);
+        }
+      });
     });
 
+    // Two-way highlight: hovering a project card below selects its sculpture on the shelf
+    document.querySelectorAll('[data-project-row]').forEach((row) => {
+      const slug = row.getAttribute('data-project-row');
+      row.addEventListener('mouseenter', () => {
+        if (slug && slug !== selectedSlug) selectShelfItem(slug);
+      });
+    });
+
+    // 3D flip underside stamp controls
+    inspFlipBtn?.addEventListener('click', () => {
+      showingUnderside = true;
+      syncUndersideView();
+      inspUnflipBtn?.focus();
+    });
+
+    inspUnflipBtn?.addEventListener('click', () => {
+      showingUnderside = false;
+      syncUndersideView();
+      inspFlipBtn?.focus();
+    });
+
+    // Stage filters (synced between shelf toolbar and Projects section)
     document.querySelectorAll('[data-stage-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeStage = btn.getAttribute('data-stage-filter') || 'all';
         applyFilters();
+        if (activeStage !== 'all') {
+          const firstMatch = PROJECTS.find((p) => p.stage === activeStage);
+          if (firstMatch) selectShelfItem(firstMatch.slug);
+        }
       });
     });
 

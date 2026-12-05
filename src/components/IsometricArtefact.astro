@@ -1,42 +1,79 @@
 ---
-import type { ArtefactKind } from '../lib/reef';
+import type { ArtefactKind, CoralStage } from '../lib/reef';
 
 interface Props {
   kind: ArtefactKind;
+  stage?: CoralStage;
   size?: 'shelf' | 'thumb' | 'detail';
   interactive?: boolean;
   label?: string;
+  idPrefix?: string;
 }
 
-const { kind, size = 'shelf', interactive = false, label } = Astro.props;
-const sizeClass = `jm-iso-svg jm-iso-svg--${size}`;
+const {
+  kind,
+  stage = 'reef',
+  size = 'shelf',
+  interactive = false,
+  label,
+  idPrefix = `${kind}-${size}`,
+} = Astro.props;
+
+const uid = idPrefix.replace(/[^a-zA-Z0-9_-]/g, '');
+const sizeClass = `jm-iso-svg jm-iso-svg--${size} jm-iso-svg--${kind}`;
 const ariaHidden = label ? undefined : 'true';
 const role = label ? 'img' : undefined;
+const isLive = stage === 'reef';
+const isMvp = stage === 'branch';
+const isProto = stage === 'bud' || stage === 'polyp';
 ---
 
 {kind === 'monoliths' && (
   <svg
     class={sizeClass}
-    viewBox="0 0 120 144"
+    viewBox="0 0 120 148"
     fill="none"
     role={role}
     aria-label={label}
     aria-hidden={ariaHidden}
   >
-    {size === 'shelf' && <ellipse cx="60" cy="134" rx="38" ry="8" fill="var(--iso-shadow)" />}
-    <polygon points="60,114 96,127 60,140 24,127" fill="var(--iso-stone-top)" />
-    <polygon points="24,127 60,140 60,144 24,131" fill="var(--iso-stone-left)" />
-    <polygon points="60,140 96,127 96,131 60,144" fill="var(--iso-stone-right)" />
-    <polygon points="74,64 92,71 74,78 56,71" fill="var(--iso-stone-top)" />
-    <polygon points="56,71 74,78 74,128 56,121" fill="var(--iso-stone-left)" />
-    <polygon points="74,78 92,71 92,121 74,128" fill="var(--iso-stone-right)" />
-    <polygon points="44,34 62,41 44,48 26,41" fill="var(--iso-stone-top)" />
-    <polygon points="26,41 44,48 44,106 26,99" fill="var(--iso-stone-left)" />
-    <polygon points="44,48 62,41 62,99 44,106" fill="var(--iso-stone-right)" />
+    <defs>
+      <linearGradient id={`${uid}-brass`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="var(--iso-brass-light)" />
+        <stop offset="55%" stop-color="var(--iso-brass-mid)" />
+        <stop offset="100%" stop-color="var(--iso-brass-dark)" />
+      </linearGradient>
+      <linearGradient id={`${uid}-stone`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--iso-stone-top)" />
+        <stop offset="100%" stop-color="var(--iso-stone-left)" />
+      </linearGradient>
+    </defs>
+    {size === 'shelf' && <ellipse cx="60" cy="138" rx="38" ry="8" fill="var(--iso-shadow)" />}
+    {isLive && (
+      <g>
+        <polygon points="60,115 96,128 60,141 24,128" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
+        <polygon points="24,128 60,141 60,147 24,134" fill="var(--iso-stone-left)" />
+        <polygon points="60,141 96,128 96,134 60,147" fill="var(--iso-stone-right)" />
+        <line x1="25" y1="130.5" x2="60" y2="143.5" stroke="var(--iso-brass-mid)" stroke-width="1.4" />
+        <line x1="60" y1="143.5" x2="95" y2="130.5" stroke="var(--iso-brass-dark)" stroke-width="1.4" />
+      </g>
+    )}
+    {!isLive && (
+      <polygon points="60,118 92,130 60,142 28,130" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.8" />
+    )}
+    <!-- Right Tall Obsidian Block -->
+    <polygon points="74,64 92,71 74,78 56,71" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
+    <polygon points="56,71 74,78 74,129 56,122" fill={`url(#${uid}-stone)`} />
+    <polygon points="74,78 92,71 92,122 74,129" fill="var(--iso-stone-right)" />
+    <!-- Left Tall Obsidian Block -->
+    <polygon points="44,32 62,39 44,46 26,39" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
+    <polygon points="26,39 44,46 44,106 26,99" fill={`url(#${uid}-stone)`} />
+    <polygon points="44,46 62,39 62,99 44,106" fill="var(--iso-stone-right)" />
+    <!-- Interlocking Brushed Brass Keystone -->
     <g class={interactive ? 'jm-iso-anim--keystone' : undefined}>
-      <polygon points="60,48 80,56 60,64 40,56" fill="var(--iso-brass-light)" />
-      <polygon points="40,56 60,64 60,84 40,76" fill="var(--iso-brass-mid)" />
-      <polygon points="60,64 80,56 80,76 60,84" fill="var(--iso-brass-dark)" />
+      <polygon points="60,47 80,55 60,63 40,55" fill="var(--iso-brass-light)" stroke="var(--iso-rim)" stroke-width="0.8" />
+      <polygon points="40,55 60,63 60,84 40,76" fill={`url(#${uid}-brass)`} />
+      <polygon points="60,63 80,55 80,76 60,84" fill="var(--iso-brass-dark)" />
     </g>
   </svg>
 )}
@@ -44,26 +81,47 @@ const role = label ? 'img' : undefined;
 {kind === 'arch' && (
   <svg
     class={sizeClass}
-    viewBox="0 0 120 144"
+    viewBox="0 0 120 148"
     fill="none"
     role={role}
     aria-label={label}
     aria-hidden={ariaHidden}
   >
-    {size === 'shelf' && <ellipse cx="60" cy="134" rx="38" ry="8" fill="var(--iso-shadow)" />}
-    <polygon points="60,114 96,127 60,140 24,127" fill="var(--iso-stone-top)" />
-    <polygon points="24,127 60,140 60,144 24,131" fill="var(--iso-stone-left)" />
-    <polygon points="60,140 96,127 96,131 60,144" fill="var(--iso-stone-right)" />
-    <polygon points="36,46 50,51 50,122 36,117" fill="var(--iso-stone-left)" />
-    <polygon points="50,51 58,48 58,119 50,122" fill="var(--iso-stone-right)" />
-    <polygon points="72,34 86,39 86,110 72,105" fill="var(--iso-stone-left)" />
-    <polygon points="86,39 94,36 94,107 86,110" fill="var(--iso-stone-right)" />
-    <polygon points="36,46 72,34 94,36 58,48" fill="var(--iso-stone-top)" />
-    <polygon points="36,46 72,34 72,48 36,60" fill="var(--iso-stone-left)" />
+    <defs>
+      <linearGradient id={`${uid}-brass`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="var(--iso-brass-light)" />
+        <stop offset="100%" stop-color="var(--iso-brass-dark)" />
+      </linearGradient>
+      <linearGradient id={`${uid}-stone`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--iso-stone-top)" />
+        <stop offset="100%" stop-color="var(--iso-stone-left)" />
+      </linearGradient>
+    </defs>
+    {size === 'shelf' && <ellipse cx="60" cy="138" rx="38" ry="8" fill="var(--iso-shadow)" />}
+    <!-- Raised Brass-Trimmed Plinth -->
+    <polygon points="60,115 96,128 60,141 24,128" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
+    <polygon points="24,128 60,141 60,147 24,134" fill="var(--iso-stone-left)" />
+    <polygon points="60,141 96,128 96,134 60,147" fill="var(--iso-stone-right)" />
+    {isLive && (
+      <g>
+        <line x1="25" y1="130.5" x2="60" y2="143.5" stroke="var(--iso-brass-mid)" stroke-width="1.4" />
+        <line x1="60" y1="143.5" x2="95" y2="130.5" stroke="var(--iso-brass-dark)" stroke-width="1.4" />
+      </g>
+    )}
+    <!-- Isometric Gallery Portal with Crisp Rim Highlights -->
+    <polygon points="34,44 48,49 48,123 34,118" fill={`url(#${uid}-stone)`} stroke="var(--iso-rim)" stroke-width="0.7" />
+    <polygon points="48,49 56,46 56,120 48,123" fill="var(--iso-stone-right)" />
+    <polygon points="72,32 86,37 86,111 72,106" fill={`url(#${uid}-stone)`} stroke="var(--iso-rim)" stroke-width="0.7" />
+    <polygon points="86,37 94,34 94,108 86,111" fill="var(--iso-stone-right)" />
+    <polygon points="34,44 72,32 94,34 56,46" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="1" />
+    <polygon points="34,44 72,32 72,46 34,58" fill={`url(#${uid}-stone)`} />
+    <!-- Brass Lintel Inlay -->
+    <line x1="35" y1="54" x2="72" y2="42" stroke="var(--iso-brass-light)" stroke-width="1.6" />
+    <!-- Swinging Brass Pendulum -->
     <g class={interactive ? 'jm-iso-anim--pendulum' : undefined}>
-      <line x1="64" y1="45" x2="64" y2="76" stroke="var(--iso-brass-mid)" stroke-width="2" />
-      <circle cx="64" cy="82" r="9" fill="var(--iso-brass-mid)" />
-      <circle cx="62" cy="79" r="3.5" fill="var(--iso-brass-light)" />
+      <line x1="63" y1="45" x2="63" y2="79" stroke="var(--iso-brass-light)" stroke-width="2" />
+      <circle cx="63" cy="86" r="10" fill={`url(#${uid}-brass)`} stroke="var(--iso-rim)" stroke-width="0.8" />
+      <circle cx="60" cy="83" r="3.5" fill="var(--iso-brass-light)" />
     </g>
   </svg>
 )}
@@ -71,28 +129,42 @@ const role = label ? 'img' : undefined;
 {kind === 'compass' && (
   <svg
     class={sizeClass}
-    viewBox="0 0 124 132"
+    viewBox="0 0 128 134"
     fill="none"
     role={role}
     aria-label={label}
     aria-hidden={ariaHidden}
   >
-    {size === 'shelf' && <ellipse cx="62" cy="121" rx="44" ry="8" fill="var(--iso-shadow)" />}
-    <polygon points="62,94 106,110 62,126 18,110" fill="var(--iso-stone-top)" />
-    <polygon points="18,110 62,126 62,130 18,114" fill="var(--iso-stone-left)" />
-    <polygon points="62,126 106,110 106,114 62,130" fill="var(--iso-stone-right)" />
-    <polygon points="78,78 100,86 78,96 56,88" fill="var(--iso-cream-top)" />
-    <polygon points="56,88 78,96 78,104 56,96" fill="var(--iso-cream-left)" />
-    <polygon points="78,96 100,86 100,94 78,104" fill="var(--iso-cream-right)" />
-    <line x1="60" y1="92" x2="78" y2="99" stroke="var(--iso-stone-top)" stroke-opacity="0.35" stroke-width="1.2" />
-    <ellipse cx="48" cy="86" rx="18" ry="18" fill="var(--iso-brass-dark)" />
-    <ellipse cx="52" cy="84" rx="17" ry="17" fill="var(--iso-brass-mid)" />
-    <ellipse cx="53" cy="83" rx="13.5" ry="13.5" fill="var(--iso-cream-top)" />
-    <rect x="49" y="61" width="7" height="6" rx="1" fill="var(--iso-brass-light)" stroke="var(--iso-brass-dark)" stroke-width="1" />
+    <defs>
+      <linearGradient id={`${uid}-brass`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="var(--iso-brass-light)" />
+        <stop offset="60%" stop-color="var(--iso-brass-mid)" />
+        <stop offset="100%" stop-color="var(--iso-brass-dark)" />
+      </linearGradient>
+    </defs>
+    {size === 'shelf' && <ellipse cx="64" cy="123" rx="46" ry="8" fill="var(--iso-shadow)" />}
+    <!-- Slim MVP Slate Slab -->
+    <polygon points="64,95 110,111 64,127 18,111" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
+    <polygon points="18,111 64,127 64,131 18,115" fill="var(--iso-stone-left)" />
+    <polygon points="64,127 110,111 110,115 64,131" fill="var(--iso-stone-right)" />
+    <!-- Folded Cream Ceramic Notebook -->
+    <polygon points="80,78 103,86 80,96 57,88" fill="var(--iso-cream-top)" stroke="var(--iso-rim)" stroke-width="0.7" />
+    <polygon points="57,88 80,96 80,104 57,96" fill="var(--iso-cream-left)" />
+    <polygon points="80,96 103,86 103,94 80,104" fill="var(--iso-cream-right)" />
+    <line x1="61" y1="92" x2="80" y2="99" stroke="var(--iso-stone-top)" stroke-opacity="0.35" stroke-width="1.2" />
+    <!-- Brushed Brass Compass -->
+    <ellipse cx="48" cy="86" rx="19" ry="19" fill="var(--iso-brass-dark)" />
+    <ellipse cx="52" cy="84" rx="18" ry="18" fill={`url(#${uid}-brass)`} stroke="var(--iso-rim)" stroke-width="0.8" />
+    <ellipse cx="53" cy="83" rx="14" ry="14" fill="var(--iso-cream-top)" />
+    <circle cx="53" cy="71.5" r="1.1" fill="var(--iso-stone-left)" />
+    <circle cx="53" cy="94.5" r="1.1" fill="var(--iso-stone-left)" />
+    <circle cx="41.5" cy="83" r="1.1" fill="var(--iso-stone-left)" />
+    <circle cx="64.5" cy="83" r="1.1" fill="var(--iso-stone-left)" />
+    <rect x="49" y="60" width="7" height="6" rx="1" fill="var(--iso-brass-light)" stroke="var(--iso-brass-dark)" stroke-width="1" />
     <g class={interactive ? 'jm-iso-anim--needle' : undefined}>
-      <polygon points="53,72 56,83 53,83" fill="var(--iso-terra-top)" />
-      <polygon points="53,94 50,83 53,83" fill="var(--iso-stone-left)" />
-      <circle cx="53" cy="83" r="2" fill="var(--iso-brass-dark)" />
+      <polygon points="53,71 56.5,83 53,83" fill="var(--iso-terra-top)" />
+      <polygon points="53,95 49.5,83 53,83" fill="var(--iso-stone-left)" />
+      <circle cx="53" cy="83" r="2.2" fill="var(--iso-brass-dark)" />
     </g>
   </svg>
 )}
@@ -100,67 +172,104 @@ const role = label ? 'img' : undefined;
 {kind === 'dispatch' && (
   <svg
     class={sizeClass}
-    viewBox="0 0 126 142"
+    viewBox="0 0 128 144"
     fill="none"
     role={role}
     aria-label={label}
     aria-hidden={ariaHidden}
   >
-    {size === 'shelf' && <ellipse cx="63" cy="133" rx="34" ry="7" fill="var(--iso-shadow)" />}
-    <polygon points="63,116 92,126 63,136 34,126" fill="var(--iso-stone-top)" />
-    <polygon points="34,126 63,136 63,140 34,130" fill="var(--iso-stone-left)" />
-    <polygon points="63,136 92,126 92,130 63,140" fill="var(--iso-stone-right)" />
-    <rect x="57" y="96" width="12" height="25" fill="var(--iso-stone-left)" />
-    <rect x="63" y="96" width="6" height="25" fill="var(--iso-stone-right)" />
-    <polygon points="24,42 100,26 108,30 32,46" fill="var(--iso-stone-top)" />
+    <defs>
+      <linearGradient id={`${uid}-body`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--iso-stone-top)" />
+        <stop offset="100%" stop-color="var(--iso-stone-left)" />
+      </linearGradient>
+    </defs>
+    {size === 'shelf' && <ellipse cx="64" cy="135" rx="34" ry="7" fill="var(--iso-shadow)" />}
+    <!-- Slim Pedestal Base -->
+    <polygon points="64,117 94,127 64,137 34,127" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
+    <polygon points="34,127 64,137 64,141 34,131" fill="var(--iso-stone-left)" />
+    <polygon points="64,137 94,127 94,131 64,141" fill="var(--iso-stone-right)" />
+    <!-- Neck -->
+    <rect x="58" y="96" width="12" height="26" fill="var(--iso-stone-left)" />
+    <rect x="64" y="96" width="6" height="26" fill="var(--iso-stone-right)" />
+    <!-- Isometric Split-Flap Enclosure -->
+    <polygon points="24,42 102,25 110,29 32,46" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
     <polygon points="24,42 32,46 32,102 24,98" fill="var(--iso-stone-right)" />
-    <polygon points="32,46 108,30 108,86 32,102" fill="var(--iso-stone-left)" />
-    <polygon points="38,54 102,40 102,62 38,76" fill="var(--iso-stone-right)" />
-    <line x1="38" y1="65" x2="102" y2="51" stroke="var(--iso-stone-top)" stroke-width="1" />
-    <text
-      data-flap-display={interactive ? 'true' : undefined}
-      x="70"
-      y="61"
-      text-anchor="middle"
-      fill="var(--iso-cream-top)"
-      font-size="11"
-      font-family="var(--jm-font-family-mono)"
-      font-weight="700"
-      transform="skewY(-12) translate(0, 14)"
-    >
-      CLAIMED
-    </text>
-    <circle cx="48" cy="87" r="6" fill="var(--iso-brass-mid)" stroke="var(--iso-brass-light)" stroke-width="1.2" />
-    <circle cx="72" cy="82" r="2.6" fill="var(--iso-brass-light)" />
-    <circle cx="84" cy="79" r="2.6" fill="var(--iso-brass-light)" />
-    <circle cx="96" cy="76" r="2.6" fill="var(--iso-terra-top)" />
+    <polygon points="32,46 110,29 110,86 32,102" fill={`url(#${uid}-body)`} stroke="var(--iso-rim)" stroke-width="0.7" />
+    <!-- Split-flap Window -->
+    <g class={interactive ? 'jm-iso-anim--flap' : undefined}>
+      <polygon points="38,54 104,40 104,62 38,76" fill="var(--iso-stone-right)" />
+      <line x1="38" y1="65" x2="104" y2="51" stroke="var(--iso-stone-top)" stroke-width="1.1" />
+      <text
+        data-flap-display={interactive ? 'true' : undefined}
+        x="71"
+        y="61"
+        text-anchor="middle"
+        fill="var(--iso-cream-top)"
+        font-size="11"
+        font-family="var(--jm-font-family-mono)"
+        font-weight="700"
+        transform="skewY(-12) translate(0, 14)"
+      >
+        CLAIMED
+      </text>
+    </g>
+    <!-- Brass Rotary Dial & Indicator LEDs -->
+    <circle cx="48" cy="87" r="6.2" fill="var(--iso-brass-mid)" stroke="var(--iso-brass-light)" stroke-width="1.2" />
+    <circle cx="72" cy="82" r="2.7" fill="var(--iso-brass-light)" />
+    <circle cx="84" cy="79" r="2.7" fill="var(--iso-brass-light)" />
+    <circle cx="96" cy="76" r="2.7" fill="var(--iso-terra-top)" />
   </svg>
 )}
 
 {kind === 'scales' && (
   <svg
     class={sizeClass}
-    viewBox="0 0 128 138"
+    viewBox="0 0 130 138"
     fill="none"
     role={role}
     aria-label={label}
     aria-hidden={ariaHidden}
   >
-    {size === 'shelf' && <ellipse cx="64" cy="129" rx="38" ry="7" fill="var(--iso-shadow)" />}
-    <polygon points="64,109 98,121 64,133 30,121" fill="var(--iso-stone-top)" />
-    <polygon points="30,121 64,133 64,137 30,125" fill="var(--iso-stone-left)" />
-    <polygon points="64,133 98,121 98,125 64,137" fill="var(--iso-stone-right)" />
-    <path d="M58 119 L61 56 L67 56 L70 119 Z" fill="var(--iso-brass-mid)" />
-    <path d="M58 119 L61 56 L64 56 L63 119 Z" fill="var(--iso-brass-light)" />
+    <defs>
+      <linearGradient id={`${uid}-brass`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="var(--iso-brass-light)" />
+        <stop offset="100%" stop-color="var(--iso-brass-dark)" />
+      </linearGradient>
+    </defs>
+    {size === 'shelf' && <ellipse cx="65" cy="129" rx="38" ry="7" fill="var(--iso-shadow)" />}
+    {/* Prototype rests directly on shelf with subtle blueprint outline */}
+    {isProto ? (
+      <polygon
+        points="65,113 96,124 65,135 34,124"
+        fill="var(--iso-stone-left)"
+        fill-opacity="0.22"
+        stroke="var(--iso-rim)"
+        stroke-width="1"
+        stroke-dasharray="3 2.5"
+      />
+    ) : (
+      <g>
+        <polygon points="65,110 99,122 65,134 31,122" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
+        <polygon points="31,122 65,134 65,138 31,126" fill="var(--iso-stone-left)" />
+        <polygon points="65,134 99,122 99,126 65,138" fill="var(--iso-stone-right)" />
+      </g>
+    )}
+    <!-- Brass Column -->
+    <path d="M59 124 L62 56 L68 56 L71 124 Z" fill={`url(#${uid}-brass)`} />
+    <path d="M59 124 L62 56 L65 56 L64 124 Z" fill="var(--iso-brass-light)" />
+    <!-- Tilted Balance Beam + Weights -->
     <g class={interactive ? 'jm-iso-anim--beam' : undefined}>
-      <polygon points="18,64 110,46 110,52 18,70" fill="var(--iso-brass-mid)" />
-      <polygon points="18,64 110,46 106,43 16,61" fill="var(--iso-brass-light)" />
-      <circle cx="64" cy="57" r="3.5" fill="var(--iso-brass-dark)" />
-      <polygon points="28,46 40,51 28,56 16,51" fill="var(--iso-stone-top)" />
+      <polygon points="18,64 112,46 112,52 18,70" fill="var(--iso-brass-mid)" />
+      <polygon points="18,64 112,46 108,43 16,61" fill="var(--iso-brass-light)" />
+      <circle cx="65" cy="57" r="3.6" fill="var(--iso-brass-dark)" />
+      <!-- Left Weight: Obsidian Cube (Skill) -->
+      <polygon points="28,46 40,51 28,56 16,51" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.8" />
       <polygon points="16,51 28,56 28,67 16,62" fill="var(--iso-stone-left)" />
       <polygon points="28,56 40,51 40,62 28,67" fill="var(--iso-stone-right)" />
-      <circle cx="100" cy="37" r="10" fill="var(--iso-terra-top)" />
-      <path d="M93 44 A10 10 0 0 0 109 34 A10 10 0 0 1 93 44 Z" fill="var(--iso-terra-dark)" opacity="0.55" />
+      <!-- Right Weight: Terracotta Sphere (Honesty) -->
+      <circle cx="101" cy="37" r="10" fill="var(--iso-terra-top)" stroke="var(--iso-rim)" stroke-width="0.6" />
+      <path d="M94 44 A10 10 0 0 0 110 34 A10 10 0 0 1 94 44 Z" fill="var(--iso-terra-dark)" opacity="0.55" />
     </g>
   </svg>
 )}
@@ -168,21 +277,34 @@ const role = label ? 'img' : undefined;
 {kind === 'prism' && (
   <svg
     class={sizeClass}
-    viewBox="0 0 104 140"
+    viewBox="0 0 104 144"
     fill="none"
     role={role}
     aria-label={label}
     aria-hidden={ariaHidden}
   >
-    {size === 'shelf' && <ellipse cx="52" cy="131" rx="30" ry="7" fill="var(--iso-shadow)" />}
-    <ellipse cx="52" cy="124" rx="28" ry="10" fill="var(--iso-brass-dark)" />
-    <ellipse cx="52" cy="121" rx="28" ry="10" fill="var(--iso-brass-mid)" />
-    <ellipse cx="52" cy="121" rx="21" ry="7" fill="var(--iso-stone-right)" />
+    <defs>
+      <linearGradient id={`${uid}-brass`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="var(--iso-brass-light)" />
+        <stop offset="100%" stop-color="var(--iso-brass-dark)" />
+      </linearGradient>
+      <linearGradient id={`${uid}-facet`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--iso-stone-top)" />
+        <stop offset="100%" stop-color="var(--iso-stone-left)" />
+      </linearGradient>
+    </defs>
+    {size === 'shelf' && <ellipse cx="52" cy="134" rx="30" ry="7" fill="var(--iso-shadow)" />}
+    <!-- Brass Ring Base -->
+    <ellipse cx="52" cy="126" rx="28" ry="10" fill="var(--iso-brass-dark)" />
+    <ellipse cx="52" cy="123" rx="28" ry="10" fill={`url(#${uid}-brass)`} stroke="var(--iso-rim)" stroke-width="0.8" />
+    <ellipse cx="52" cy="123" rx="21" ry="7" fill="var(--iso-stone-right)" />
+    <!-- Faceted Obsidian Prism with Crisp Rim Edges -->
     <g class={interactive ? 'jm-iso-anim--prism' : undefined}>
-      <polygon points="52,24 72,56 52,121 32,56" fill="var(--iso-stone-left)" />
-      <polygon points="52,24 72,56 52,70" fill="var(--iso-stone-top)" />
-      <polygon points="52,70 72,56 52,121" fill="var(--iso-stone-right)" />
-      <polyline points="52,24 52,121" stroke="var(--iso-cream-top)" stroke-opacity="0.22" stroke-width="1" />
+      <polygon points="52,20 74,56 52,123 30,56" fill={`url(#${uid}-facet)`} stroke="var(--iso-rim)" stroke-width="0.95" />
+      <polygon points="52,20 74,56 52,70" fill="var(--iso-stone-top)" />
+      <polygon points="52,70 74,56 52,123" fill="var(--iso-stone-right)" />
+      <polyline points="52,20 52,123" stroke="var(--iso-brass-light)" stroke-opacity="0.45" stroke-width="1.1" />
+      <polyline points="30,56 52,70 74,56" stroke="var(--iso-rim)" stroke-width="0.9" />
     </g>
   </svg>
 )}

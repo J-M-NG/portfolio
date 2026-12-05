@@ -72,7 +72,13 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       <header class="jm-case-study__header jm-stack">
         <div class="jm-detail-hero">
           <div class="jm-detail-sprite-box">
-            <IsometricArtefact kind={data.artefact ?? 'monoliths'} size="detail" label={`${data.title} isometric sculpture`} />
+            <IsometricArtefact
+              kind={data.artefact ?? 'monoliths'}
+              stage={data.stage}
+              size="detail"
+              idPrefix={`detail-${entry.id}`}
+              label={`${data.title} isometric sculpture`}
+            />
           </div>
           <div class="jm-stack jm-stack--tight">
             <h1 class="jm-case-study__title">{data.title}</h1>

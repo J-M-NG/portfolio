@@ -9,10 +9,11 @@
   --iso-shelf-top: #e8e6df;
   --iso-shelf-front: #d6d3c8;
   --iso-shadow: rgba(24, 24, 22, 0.14);
-  --iso-stone-top: #3e3e3b;
-  --iso-stone-left: #262624;
+  --iso-rim: rgba(255, 255, 255, 0.32);
+  --iso-stone-top: #454541;
+  --iso-stone-left: #282825;
   --iso-stone-right: #161614;
-  --iso-brass-light: #e2c896;
+  --iso-brass-light: #e5cc9b;
   --iso-brass-mid: #bfa065;
   --iso-brass-dark: #8c703c;
   --iso-cream-top: #f7f4ec;
@@ -27,9 +28,10 @@
     --iso-shelf-top: #2c2c28;
     --iso-shelf-front: #20201d;
     --iso-shadow: rgba(0, 0, 0, 0.45);
-    --iso-stone-top: #52524d;
-    --iso-stone-left: #353531;
-    --iso-stone-right: #20201e;
+    --iso-rim: rgba(242, 240, 234, 0.28);
+    --iso-stone-top: #5e5e58;
+    --iso-stone-left: #3d3d39;
+    --iso-stone-right: #242421;
     --iso-brass-light: #efd6a3;
     --iso-brass-mid: #c8a768;
     --iso-brass-dark: #8a6c35;
@@ -45,9 +47,10 @@
   --iso-shelf-top: #2c2c28;
   --iso-shelf-front: #20201d;
   --iso-shadow: rgba(0, 0, 0, 0.45);
-  --iso-stone-top: #52524d;
-  --iso-stone-left: #353531;
-  --iso-stone-right: #20201e;
+  --iso-rim: rgba(242, 240, 234, 0.28);
+  --iso-stone-top: #5e5e58;
+  --iso-stone-left: #3d3d39;
+  --iso-stone-right: #242421;
   --iso-brass-light: #efd6a3;
   --iso-brass-mid: #c8a768;
   --iso-brass-dark: #8a6c35;
@@ -239,15 +242,16 @@ footer[id] {
 }
 
 .jm-shelf-hero__header {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--jm-space-4);
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-3);
 }
 
 @media (min-width: 860px) {
   .jm-shelf-hero__header {
-    grid-template-columns: minmax(0, 1.8fr) minmax(240px, 1fr);
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
     gap: var(--jm-space-6);
   }
 }
@@ -260,7 +264,7 @@ footer[id] {
 
 .jm-hero-title {
   font-family: var(--jm-font-family-heading);
-  font-size: clamp(2.15rem, 4vw, 3.1rem);
+  font-size: clamp(2.1rem, 3.8vw, 2.95rem);
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.025em;
@@ -274,7 +278,7 @@ footer[id] {
   font-weight: var(--jm-font-weight-medium);
   line-height: 1.45;
   color: var(--jm-colour-text);
-  max-width: 54ch;
+  max-width: 56ch;
 }
 
 .jm-shelf-hero__subtitle {
@@ -282,48 +286,11 @@ footer[id] {
   font-size: var(--jm-font-size-sm);
   line-height: 1.55;
   color: var(--jm-colour-text-secondary);
-  max-width: 58ch;
+  max-width: 60ch;
 }
 
 .jm-shelf-hero__actions {
-  margin-top: var(--jm-space-2);
-}
-
-.jm-shelf-note {
-  background-color: var(--jm-colour-surface);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
-  border-radius: var(--jm-radius-md);
-  padding: var(--jm-space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--jm-space-2);
-}
-
-.jm-shelf-note__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--jm-space-2);
-  padding-bottom: var(--jm-space-2);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
-}
-
-.jm-shelf-note__label {
-  font-size: var(--jm-font-size-xs);
-  font-weight: var(--jm-font-weight-semibold);
-  color: var(--jm-colour-text);
-}
-
-.jm-shelf-note__meta {
-  font-size: var(--jm-font-size-xs);
-  color: var(--jm-colour-text-secondary);
-}
-
-.jm-shelf-note__body {
-  margin: 0;
-  font-size: var(--jm-font-size-sm);
-  line-height: 1.55;
-  color: var(--jm-colour-text-secondary);
+  flex-shrink: 0;
 }
 
 /* Studio Shelf Container (border-only surface, no card-in-card nesting) */
@@ -332,6 +299,69 @@ footer[id] {
   border: var(--jm-border-width) solid var(--jm-colour-border);
   border-radius: var(--jm-radius-md);
   overflow: hidden;
+}
+
+/* Shelf Top Toolbar */
+.jm-shelf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-2) var(--jm-space-4);
+  padding: var(--jm-space-3) var(--jm-space-4);
+  background-color: var(--jm-colour-surface);
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+.jm-shelf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jm-space-1);
+}
+
+.jm-shelf-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-sm);
+  background-color: transparent;
+  color: var(--jm-colour-text-secondary);
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+  cursor: pointer;
+  transition: border-color var(--jm-duration-fast) var(--jm-ease-standard),
+    color var(--jm-duration-fast) var(--jm-ease-standard),
+    background-color var(--jm-duration-fast) var(--jm-ease-standard);
+}
+
+.jm-shelf-filter:hover {
+  border-color: var(--jm-colour-border-strong);
+  color: var(--jm-colour-text);
+}
+
+.jm-shelf-filter.is-active {
+  background-color: var(--jm-colour-accent);
+  border-color: var(--jm-colour-accent);
+  color: var(--jm-colour-on-accent);
+}
+
+.jm-shelf-filter:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
+}
+
+.jm-shelf-filter__count {
+  opacity: 0.78;
+}
+
+.jm-shelf-toolbar__hint {
+  font-size: var(--jm-font-size-xs);
+  color: var(--jm-colour-text-secondary);
 }
 
 .jm-shelf-scroll {
@@ -348,7 +378,7 @@ footer[id] {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--jm-space-2);
-  padding: 0 var(--jm-space-3);
+  padding: 0 var(--jm-space-2);
 }
 
 .jm-shelf-sculptures {
@@ -384,7 +414,7 @@ footer[id] {
 }
 
 .jm-shelf-lamp__bulb {
-  opacity: 0.4;
+  opacity: 0.35;
   transition: opacity var(--jm-duration-fast) var(--jm-ease-standard);
 }
 
@@ -397,7 +427,7 @@ footer[id] {
 }
 
 .jm-shelf-lamp:active .jm-shelf-lamp__chain {
-  transform: translateY(4px);
+  transform: translateY(5px);
 }
 
 .jm-shelf-lamp__label {
@@ -410,6 +440,11 @@ footer[id] {
 
 /* Individual Isometric Sculpture Buttons */
 .jm-shelf-piece {
+  --keystone-lift: 0px;
+  --needle-angle: 0deg;
+  --beam-tilt: 0deg;
+  --pendulum-angle: 0deg;
+  --prism-lift: 0px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -417,7 +452,7 @@ footer[id] {
   background: transparent;
   border: var(--jm-border-width) solid transparent;
   border-radius: var(--jm-radius-sm);
-  padding: var(--jm-space-2) var(--jm-space-1) var(--jm-space-1);
+  padding: var(--jm-space-2) var(--jm-space-2) var(--jm-space-1);
   cursor: pointer;
   color: var(--jm-colour-text);
   transition: border-color var(--jm-duration-fast) var(--jm-ease-standard),
@@ -439,27 +474,54 @@ footer[id] {
   outline-offset: var(--jm-focus-gap);
 }
 
-.jm-shelf-piece.is-dimmed,
-.jm-shelf-plaque.is-dimmed {
-  opacity: 0.35;
+.jm-shelf-piece.is-dimmed {
+  opacity: 0.3;
 }
 
-.jm-shelf-piece__code {
-  margin-top: 2px;
+.jm-shelf-piece__label {
+  margin-top: 4px;
   font-family: var(--jm-font-family);
   font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
   color: var(--jm-colour-text-secondary);
+  white-space: nowrap;
 }
 
-/* Isometric SVG Sizing */
+.jm-shelf-piece.is-selected .jm-shelf-piece__label,
+.jm-shelf-piece:hover .jm-shelf-piece__label {
+  color: var(--jm-colour-text);
+}
+
+/* Isometric SVG Sizing (varied proportions on the shelf for natural rhythm) */
 .jm-iso-svg {
   display: block;
   flex-shrink: 0;
 }
 
 .jm-iso-svg--shelf {
-  width: 102px;
+  width: 100px;
   height: 118px;
+}
+
+.jm-iso-svg--shelf.jm-iso-svg--monoliths,
+.jm-iso-svg--shelf.jm-iso-svg--arch {
+  width: 106px;
+  height: 126px;
+}
+
+.jm-iso-svg--shelf.jm-iso-svg--compass {
+  width: 110px;
+  height: 110px;
+}
+
+.jm-iso-svg--shelf.jm-iso-svg--prism {
+  width: 88px;
+  height: 120px;
+}
+
+.jm-iso-svg--shelf.jm-iso-svg--scales {
+  width: 106px;
+  height: 112px;
 }
 
 .jm-iso-svg--thumb {
@@ -472,50 +534,53 @@ footer[id] {
   height: 68px;
 }
 
-/* Internal Mechanical Micro-Animations inside SVGs */
-.jm-iso-anim--keystone,
+/* Internal Mechanical Micro-Animations (hover preview + click state) */
+.jm-iso-anim--keystone {
+  transform: translateY(var(--keystone-lift));
+  transition: transform 280ms var(--jm-ease-emphasized);
+}
+
+.jm-shelf-piece:hover .jm-iso-anim--keystone {
+  transform: translateY(calc(var(--keystone-lift) - 4px));
+}
+
 .jm-iso-anim--prism {
-  transition: transform var(--jm-duration-normal) var(--jm-ease-emphasized);
+  transform: translateY(var(--prism-lift));
+  transition: transform 280ms var(--jm-ease-emphasized);
 }
 
-.jm-shelf-piece:hover .jm-iso-anim--keystone,
-.jm-shelf-piece.is-selected .jm-iso-anim--keystone {
-  transform: translateY(-6px);
-}
-
-.jm-shelf-piece:hover .jm-iso-anim--prism,
-.jm-shelf-piece.is-selected .jm-iso-anim--prism {
-  transform: translateY(-4px);
+.jm-shelf-piece:hover .jm-iso-anim--prism {
+  transform: translateY(calc(var(--prism-lift) - 4px));
 }
 
 .jm-iso-anim--needle {
   transform-origin: 53px 83px;
-  transition: transform 360ms var(--jm-ease-emphasized);
+  transform: rotate(var(--needle-angle));
+  transition: transform 420ms var(--jm-ease-emphasized);
 }
 
-.jm-shelf-piece:hover .jm-iso-anim--needle,
-.jm-shelf-piece.is-selected .jm-iso-anim--needle {
-  transform: rotate(36deg);
+.jm-shelf-piece:hover .jm-iso-anim--needle {
+  transform: rotate(calc(var(--needle-angle) + 18deg));
 }
 
 .jm-iso-anim--beam {
-  transform-origin: 64px 57px;
-  transition: transform 320ms var(--jm-ease-emphasized);
+  transform-origin: 65px 57px;
+  transform: rotate(var(--beam-tilt));
+  transition: transform 340ms var(--jm-ease-emphasized);
 }
 
-.jm-shelf-piece:hover .jm-iso-anim--beam,
-.jm-shelf-piece.is-selected .jm-iso-anim--beam {
-  transform: rotate(-7deg);
+.jm-shelf-piece:hover .jm-iso-anim--beam {
+  transform: rotate(calc(var(--beam-tilt) - 4deg));
 }
 
 .jm-iso-anim--pendulum {
-  transform-origin: 64px 45px;
-  transition: transform 320ms var(--jm-ease-emphasized);
+  transform-origin: 63px 45px;
+  transform: rotate(var(--pendulum-angle));
+  transition: transform 360ms var(--jm-ease-emphasized);
 }
 
-.jm-shelf-piece:hover .jm-iso-anim--pendulum,
-.jm-shelf-piece.is-selected .jm-iso-anim--pendulum {
-  transform: rotate(9deg);
+.jm-shelf-piece:hover .jm-iso-anim--pendulum {
+  transform: rotate(calc(var(--pendulum-angle) + 8deg));
 }
 
 /* Isometric Pull-Out Field Note Books */
@@ -534,7 +599,8 @@ footer[id] {
   border-radius: var(--jm-radius-xs);
   padding: 2px;
   cursor: pointer;
-  transition: border-color var(--jm-duration-fast) var(--jm-ease-standard);
+  transition: border-color var(--jm-duration-fast) var(--jm-ease-standard),
+    background-color var(--jm-duration-fast) var(--jm-ease-standard);
 }
 
 .jm-shelf-book:hover,
@@ -556,61 +622,8 @@ footer[id] {
 
 .jm-shelf-plank svg {
   width: 100%;
-  height: 28px;
+  height: 26px;
   display: block;
-}
-
-/* Compact Index Plaques under Shelf */
-.jm-shelf-plaques {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--jm-space-2);
-  margin-top: var(--jm-space-3);
-}
-
-.jm-shelf-plaque {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  text-align: left;
-  background-color: var(--jm-colour-surface);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
-  border-radius: var(--jm-radius-sm);
-  padding: var(--jm-space-2) var(--jm-space-3);
-  cursor: pointer;
-  color: var(--jm-colour-text);
-  font-family: var(--jm-font-family);
-  transition: border-color var(--jm-duration-fast) var(--jm-ease-standard),
-    opacity var(--jm-duration-fast) var(--jm-ease-standard);
-}
-
-.jm-shelf-plaque:hover,
-.jm-shelf-plaque.is-selected {
-  border-color: var(--jm-colour-border-strong);
-}
-
-.jm-shelf-plaque:focus-visible {
-  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
-  outline-offset: var(--jm-focus-gap);
-}
-
-.jm-shelf-plaque__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--jm-space-1);
-  font-size: var(--jm-font-size-xs);
-  color: var(--jm-colour-text-secondary);
-}
-
-.jm-shelf-plaque__title {
-  font-family: var(--jm-font-family-heading);
-  font-size: var(--jm-font-size-sm);
-  font-weight: 500;
-  color: var(--jm-colour-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* Dossier Inspector Strip (flush bottom band of shelf stage) */
@@ -618,14 +631,14 @@ footer[id] {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--jm-space-4);
-  padding: var(--jm-space-5);
+  padding: var(--jm-space-4) var(--jm-space-5);
   background-color: var(--jm-colour-surface);
   border-top: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
 @media (min-width: 820px) {
   .jm-shelf-inspector {
-    grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+    grid-template-columns: minmax(0, 1.85fr) minmax(270px, 1fr);
     gap: var(--jm-space-6);
     align-items: stretch;
   }
@@ -643,6 +656,12 @@ footer[id] {
   align-items: center;
   gap: var(--jm-space-2);
   font-size: var(--jm-font-size-xs);
+}
+
+.jm-shelf-inspector__micro {
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+  color: var(--jm-colour-text);
 }
 
 .jm-shelf-inspector__title {
@@ -687,13 +706,44 @@ footer[id] {
   text-underline-offset: 3px;
 }
 
-/* Shelf Plaque & Underside Maker's Mark Column */
+/* Tactile 3D Flip Underside Maker's Mark */
 .jm-shelf-inspector__plaque {
   display: flex;
 }
 
+.jm-shelf-flip-scene {
+  width: 100%;
+  min-height: 152px;
+  perspective: 900px;
+}
+
+.jm-shelf-flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 152px;
+  transform-style: preserve-3d;
+  transition: transform 440ms var(--jm-ease-emphasized);
+}
+
+.jm-shelf-flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.jm-shelf-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.jm-shelf-flip-face--back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
 .jm-shelf-stamp {
   width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -704,7 +754,7 @@ footer[id] {
   border-radius: var(--jm-radius-sm);
 }
 
-.jm-shelf-stamp[data-flipped="true"] {
+.jm-shelf-stamp--back {
   border-color: var(--jm-colour-border-strong);
 }
 
@@ -733,7 +783,7 @@ footer[id] {
 .jm-shelf-stamp__underside {
   margin: 0;
   font-size: var(--jm-font-size-sm);
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--jm-colour-text-secondary);
 }
 
@@ -752,7 +802,8 @@ footer[id] {
   .jm-iso-anim--beam,
   .jm-iso-anim--pendulum,
   .jm-shelf-lamp__chain,
-  .jm-shelf-lamp__bulb {
+  .jm-shelf-lamp__bulb,
+  .jm-shelf-flip-card {
     transition: none;
   }
 }
