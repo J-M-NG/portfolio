@@ -3,8 +3,6 @@ title: "Obsidian Agent Hub"
 stage: "mvp"
 artefact: "prism"
 order: 4
-plaque: "Stopped repeating myself award, 2026."
-underside: "Two-tier lazy loading: project README plus the top 35 lines of log.md. Agents perform far better when you do not dump 40 files into context."
 plantedDate: "7 November 2026"
 summary: "A private Obsidian vault shared across my repos so new AI sessions don't start from scratch."
 decisions:

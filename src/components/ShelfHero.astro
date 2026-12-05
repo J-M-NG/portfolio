@@ -11,39 +11,30 @@ export interface ShelfProject {
   stageLabel: string;
   stageTagClass: string;
   artefact: ArtefactKind;
-  plaque: string;
-  underside: string;
   summary: string;
-  leadTakeaway?: string | null;
+  leadTakeaway: string | null;
   tools: string[];
   plantedDate: string;
+  githubRepo: string | null;
+  demoUrl: string | null;
   href: string;
 }
 
-export interface ShelfNote {
-  slug: string;
-  code: string;
-  title: string;
-  date: string;
-  tag: string;
-  excerpt: string;
-  href: string;
+export interface StageCount {
+  id: string;
+  label: string;
+  count: number;
 }
 
 interface Props {
   projects: ShelfProject[];
-  notes: ShelfNote[];
+  activeStages: StageCount[];
 }
 
-const { projects, notes } = Astro.props;
-const shelfNotes = notes.slice(0, 3);
-const a11yItems = [
-  ...projects.map((p) => ({ slug: p.slug, label: `${p.title} (${p.stageLabel})` })),
-  ...shelfNotes.map((n) => ({ slug: n.slug, label: `Field note: ${n.title}` })),
-];
+const { projects, activeStages } = Astro.props;
 ---
 
-<section id="shelf" class="jm-shelf-hero jm-container jm-container--wide" aria-label="Interactive 3D studio vitrine">
+<section id="projects" class="jm-shelf-hero jm-container jm-container--wide" aria-label="Projects and interactive 3D studio showcase">
   <div class="jm-shelf-hero__header">
     <div class="jm-shelf-hero__intro">
       <h1 class="jm-hero-title">{profile.headline}</h1>
@@ -52,7 +43,6 @@ const a11yItems = [
     </div>
 
     <div class="jm-cluster jm-shelf-hero__actions">
-      <a href="#projects" class="jm-button">Explore projects ↓</a>
       <a href="#contact" class="jm-button jm-button--secondary">Get in touch</a>
     </div>
   </div>
@@ -61,29 +51,16 @@ const a11yItems = [
     <div
       id="vitrine-canvas-host"
       class="jm-vitrine-canvas-host"
-      aria-label="Interactive 3D isometric obsidian vitrine"
+      aria-label="Interactive 3D isometric obsidian project display"
     ></div>
 
     <!-- Single crisp hover/shelf caption -->
     <div id="vitrine-hover-label" class="jm-vitrine-hover-label" aria-live="polite">
-      {projects.length} obsidian artefacts · Click any piece to inspect
+      {projects.length} projects · Click a piece or select below to inspect
     </div>
 
-    <!-- Visually hidden keyboard navigation list (visible on focus-within) -->
-    <nav class="jm-vitrine-a11y-nav" aria-label="Inspect shelf artefacts">
-      {a11yItems.map((item) => (
-        <button
-          type="button"
-          class="jm-vitrine-a11y-btn"
-          data-a11y-inspect={item.slug}
-        >
-          Inspect {item.label}
-        </button>
-      ))}
-    </nav>
-
     <!-- Automatic static isometric fallback if WebGL is unavailable or reduced motion is enabled -->
-    <div id="vitrine-fallback" class="jm-vitrine-fallback is-hidden" aria-label="Studio vitrine artefacts">
+    <div id="vitrine-fallback" class="jm-vitrine-fallback is-hidden" aria-label="Project showcase artefacts">
       <div class="jm-vitrine-fallback__grid">
         {projects.map((p, idx) => (
           <button
@@ -111,13 +88,14 @@ const a11yItems = [
       id="vitrine-inspect-card"
       class="jm-vitrine-inspect-card is-hidden"
       role="region"
-      aria-label="Selected artefact"
+      aria-label="Selected project"
       aria-live="polite"
     >
       <div class="jm-vitrine-inspect-card__top">
         <div class="jm-vitrine-inspect-card__badges">
           <span id="inspector-stage" class="jm-tag"></span>
           <span id="inspector-code" class="jm-secondary-text jm-num"></span>
+          <span id="inspector-date" class="jm-secondary-text jm-num"></span>
         </div>
         <button
           type="button"
@@ -131,36 +109,107 @@ const a11yItems = [
       <h2 id="inspector-title" class="jm-vitrine-inspect-card__title"></h2>
       <p id="inspector-summary" class="jm-vitrine-inspect-card__summary"></p>
 
-      <div class="jm-vitrine-inspect-card__note">
-        <div class="jm-vitrine-inspect-card__note-head">
-          <span id="inspector-stamp-label" class="jm-vitrine-inspect-card__note-label">Shelf plaque</span>
-          <span id="inspector-date" class="jm-secondary-text jm-num"></span>
-        </div>
-        <p id="inspector-plaque-text" class="jm-vitrine-inspect-card__quote"></p>
-        <p id="inspector-underside-text" class="jm-vitrine-inspect-card__underside is-hidden"></p>
+      <div id="inspector-lesson-wrap" class="jm-vitrine-inspect-card__note">
+        <span class="jm-vitrine-inspect-card__note-label">Key lesson</span>
+        <p id="inspector-lesson" class="jm-vitrine-inspect-card__lesson"></p>
       </div>
 
       <div class="jm-vitrine-inspect-card__actions">
         <button type="button" id="vitrine-play-btn" class="jm-button jm-button--tonal jm-vitrine-btn">
-          Trigger mechanism
-        </button>
-        <button
-          type="button"
-          id="vitrine-flip-btn"
-          class="jm-button jm-button--secondary jm-vitrine-btn"
-          aria-pressed="false"
-        >
-          Flip underside
+          Animate
         </button>
         <span id="inspector-micro" class="jm-secondary-text jm-vitrine-inspect-card__micro"></span>
       </div>
 
       <div class="jm-vitrine-inspect-card__foot">
-        <span id="inspector-tools" class="jm-secondary-text"></span>
-        <a id="inspector-link" href="#projects" class="jm-shelf-inspector__link">
-          Open case study →
-        </a>
+        <span id="inspector-tools" class="jm-secondary-text jm-vitrine-inspect-card__tools"></span>
+        <div class="jm-vitrine-inspect-card__links">
+          <a id="inspector-link" href="#projects" class="jm-shelf-inspector__link">
+            Open case study →
+          </a>
+          <a
+            id="inspector-demo-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="jm-shelf-inspector__ext is-hidden"
+          >
+            Live site ↗
+          </a>
+          <a
+            id="inspector-github-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="jm-shelf-inspector__ext is-hidden"
+          >
+            GitHub ↗
+          </a>
+        </div>
       </div>
     </aside>
+  </div>
+
+  <!-- Unified Scannable Project Index -->
+  <div class="jm-vitrine-index-wrap">
+    <div class="jm-vitrine-index-bar">
+      <div class="jm-stage-tabs" role="region" aria-label="Filter projects by stage">
+        <button
+          type="button"
+          class="jm-stage-tab is-active"
+          data-stage-filter="all"
+          aria-pressed="true"
+        >
+          <span>All</span>
+          <span class="jm-stage-tab__count">{projects.length}</span>
+        </button>
+        {activeStages.map((stage) => (
+          <button
+            type="button"
+            class="jm-stage-tab"
+            data-stage-filter={stage.id}
+            aria-pressed="false"
+          >
+            <span>{stage.label}</span>
+            <span class="jm-stage-tab__count">{stage.count}</span>
+          </button>
+        ))}
+      </div>
+      <span id="projects-count" class="jm-secondary-text jm-num jm-vitrine-index-count">
+        {projects.length} projects
+      </span>
+    </div>
+
+    <div id="project-index" class="jm-vitrine-index" role="list">
+      {projects.map((p, idx) => (
+        <div
+          class="jm-index-row"
+          data-index-row={p.slug}
+          data-stage={p.stage}
+          role="listitem"
+        >
+          <button
+            type="button"
+            class="jm-index-row__trigger"
+            data-index-inspect={p.slug}
+            aria-pressed="false"
+          >
+            <span class="jm-index-row__num jm-num">{String(idx + 1).padStart(2, '0')}</span>
+            <span class="jm-index-row__head">
+              <span class="jm-index-row__title">{p.title}</span>
+              <span class={`jm-tag ${p.stageTagClass}`}>{p.stageLabel}</span>
+            </span>
+            <span class="jm-index-row__summary">{p.summary}</span>
+          </button>
+          <a href={p.href} class="jm-index-row__link" aria-label={`Open case study for ${p.title}`}>
+            Case study →
+          </a>
+        </div>
+      ))}
+    </div>
+
+    <div id="project-empty" class="jm-empty-inline is-hidden">
+      <p class="jm-secondary-text">No projects in this stage yet. Select another stage above to view the rest.</p>
+    </div>
   </div>
 </section>

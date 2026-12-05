@@ -3,8 +3,6 @@ title: "Portfolio"
 stage: "live"
 artefact: "layers"
 order: 6
-plaque: "Carved obsidian and smoked glass over plain semantic HTML."
-underside: "Built with Astro, Three.js, and ui-kit on GitHub Pages. Procedural isometric sculptures mean adding a project takes one Markdown file."
 plantedDate: "26 November 2026"
 summary: "This site: a carved-obsidian 3D isometric vitrine at the top and a plain ui-kit dossier of my projects, work, and notes below."
 decisions:

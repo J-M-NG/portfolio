@@ -6,12 +6,14 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import IsometricArtefact from '../../components/IsometricArtefact.astro';
 import profile from '../../data/profile.json';
 import githubMetaFile from '../../data/github-meta.json';
-import { STAGES, getStageMeta } from '../../lib/shelf';
+import { STAGES } from '../../lib/shelf';
 
 export async function getStaticPaths() {
   const stageOrder: Record<string, number> = { live: 0, mvp: 1, prototype: 2, idea: 3 };
   const allProjects = (await getCollection('projects')).sort(
-    (a, b) => stageOrder[a.data.stage] - stageOrder[b.data.stage]
+    (a, b) =>
+      (a.data.order ?? 99) - (b.data.order ?? 99) ||
+      stageOrder[a.data.stage] - stageOrder[b.data.stage],
   );
 
   return allProjects.map((entry, idx) => ({
@@ -33,7 +35,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   : `${import.meta.env.BASE_URL}/`;
 
 const data = entry.data;
-const stageMeta = getStageMeta(data.stage);
 
 const stageIds = ['idea', 'prototype', 'mvp', 'live'];
 const activeStageIdx = stageIds.indexOf(data.stage);
@@ -133,13 +134,6 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       <section aria-label="At a glance" class="jm-stack jm-stack--tight">
         <h2>At a glance</h2>
         <dl class="jm-summary-list jm-summary-list--no-actions">
-          <div class="jm-summary-list__row">
-            <dt>Status</dt>
-            <dd>
-              <span class={`jm-tag ${stageMeta.tagClass}`}>{stageMeta.label}</span>
-              <span class="jm-secondary-text"> · {stageMeta.desc}</span>
-            </dd>
-          </div>
           <div class="jm-summary-list__row">
             <dt>Timeline</dt>
             <dd class="jm-num">Started {data.plantedDate}</dd>
@@ -256,8 +250,8 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
               ← {prevProject.data.title}
             </a>
           ) : (
-            <a href={`${baseUrl}#shelf`} class="jm-back-link">
-              ← Back to shelf
+            <a href={`${baseUrl}#projects`} class="jm-back-link">
+              ← Back to projects
             </a>
           )}
         </div>
