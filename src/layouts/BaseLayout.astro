@@ -1,6 +1,6 @@
 ---
 import '../styles/ui-kit.css';
-import '../styles/reef.css';
+import '../styles/shelf.css';
 
 interface Props {
   title: string;
@@ -10,7 +10,7 @@ interface Props {
 
 const {
   title,
-  description = 'Matthew Ng: personal portfolio and living pixel coral reef of side projects and notes.',
+  description = 'Matthew Ng: personal portfolio, interactive studio shelf, and dossier of side projects and notes.',
   image,
 } = Astro.props;
 
@@ -56,7 +56,7 @@ const ogImageUrl = ogImagePath.startsWith('http')
     <title>{title}</title>
     <script is:inline>
       try {
-        var savedTheme = localStorage.getItem('reef-theme');
+        var savedTheme = localStorage.getItem('portfolio-theme');
         if (savedTheme === 'dark' || savedTheme === 'light') {
           document.documentElement.setAttribute('data-theme', savedTheme);
         }

@@ -1,9 +1,9 @@
 ---
-import type { ArtefactKind, CoralStage } from '../lib/reef';
+import type { ArtefactKind, ProjectStage } from '../lib/shelf';
 
 interface Props {
   kind: ArtefactKind;
-  stage?: CoralStage;
+  stage?: ProjectStage;
   size?: 'shelf' | 'thumb' | 'detail';
   interactive?: boolean;
   label?: string;
@@ -12,7 +12,7 @@ interface Props {
 
 const {
   kind,
-  stage = 'reef',
+  stage = 'live',
   size = 'shelf',
   interactive = false,
   label,
@@ -23,9 +23,9 @@ const uid = idPrefix.replace(/[^a-zA-Z0-9_-]/g, '');
 const sizeClass = `jm-iso-svg jm-iso-svg--${size} jm-iso-svg--${kind}`;
 const ariaHidden = label ? undefined : 'true';
 const role = label ? 'img' : undefined;
-const isLive = stage === 'reef';
-const isMvp = stage === 'branch';
-const isProto = stage === 'bud' || stage === 'polyp';
+const isLive = stage === 'live';
+const isMvp = stage === 'mvp';
+const isProto = stage === 'prototype' || stage === 'idea';
 ---
 
 {kind === 'monoliths' && (

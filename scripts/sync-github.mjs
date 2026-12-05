@@ -88,7 +88,7 @@ async function main() {
 
   const headers = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'project-reef-sync',
+    'User-Agent': 'portfolio-sync',
   };
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;

@@ -1,12 +1,9 @@
 ---
 title: "Drift"
-stage: "branch"
+stage: "mvp"
 artefact: "compass"
 plaque: "Zero streaks, zero guilt, zero notifications."
 underside: "Shipped an interactive Demo Mode before OAuth so visitors can test the check-in tone in ten seconds instead of bouncing at a login wall."
-species: "staghorn"
-posX: 46
-posY: 85
 plantedDate: "26 November 2026"
 summary: "A calm, low-effort daily journal that turns passive signals into tap-first check-in prompts, with an interactive Demo Mode."
 decisions:

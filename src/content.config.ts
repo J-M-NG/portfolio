@@ -5,17 +5,13 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    stage: z.enum(['polyp', 'bud', 'branch', 'reef']),
+    stage: z.enum(['idea', 'prototype', 'mvp', 'live']),
     artefact: z
       .enum(['monoliths', 'arch', 'compass', 'dispatch', 'scales', 'prism'])
       .optional()
       .default('monoliths'),
     plaque: z.string().optional(),
     underside: z.string().optional(),
-    species: z.enum(['staghorn', 'fan', 'anemone', 'kelp', 'brain']).optional(),
-    spriteVariant: z.enum(['default', 'alt']).optional().default('default'),
-    posX: z.number().min(5).max(95).optional(),
-    posY: z.number().min(55).max(98).optional(),
     plantedDate: z.string(),
     summary: z.string(),
     decisions: z.array(z.string()).optional().default([]),

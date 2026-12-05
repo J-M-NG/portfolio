@@ -1,5 +1,5 @@
 /* ============================================================================
-   Project Reef: Centred Hero Coral Reef & Case Study Styles
+   Portfolio: Isometric Studio Shelf & Case Study Styles
    Loaded after J-M-NG/ui-kit (ui-kit.css). Uses semantic --jm-* tokens
    natively without overriding ui-kit's palette or typography.
    ============================================================================ */
@@ -362,6 +362,158 @@ footer[id] {
 .jm-shelf-toolbar__hint {
   font-size: var(--jm-font-size-xs);
   color: var(--jm-colour-text-secondary);
+}
+
+/* 3D Orthographic Vitrine Viewport */
+.jm-vitrine-viewport {
+  position: relative;
+  width: 100%;
+  background-color: var(--jm-colour-surface-sunken);
+}
+
+.jm-vitrine-canvas-host {
+  width: 100%;
+  height: clamp(320px, 46vh, 440px);
+  display: block;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jm-vitrine-canvas-host:active {
+  cursor: grabbing;
+}
+
+.jm-vitrine-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.jm-vitrine-hover-label {
+  position: absolute;
+  left: var(--jm-space-4);
+  bottom: var(--jm-space-3);
+  z-index: 10;
+  pointer-events: none;
+  padding: 0.3rem 0.65rem;
+  background-color: var(--jm-colour-surface);
+  color: var(--jm-colour-text);
+  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border-radius: var(--jm-radius-sm);
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+}
+
+/* Inspect & Play Action Bar */
+.jm-vitrine-inspect-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
+  padding: var(--jm-space-3) var(--jm-space-4);
+  background-color: var(--jm-colour-surface);
+  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+.jm-vitrine-inspect-bar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jm-space-2);
+}
+
+.jm-vitrine-btn {
+  min-height: 2.15rem;
+  padding: 0.35rem 0.75rem;
+  font-size: var(--jm-font-size-xs);
+}
+
+/* Accessible Quick-Select Strip */
+.jm-vitrine-quickbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
+  padding: var(--jm-space-3) var(--jm-space-4);
+  background-color: var(--jm-colour-surface);
+  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+.jm-vitrine-quickbar__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jm-space-1);
+}
+
+.jm-vitrine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.95rem;
+  padding: 0.2rem 0.6rem;
+  background-color: transparent;
+  color: var(--jm-colour-text-secondary);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-sm);
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-medium);
+  cursor: pointer;
+  transition: border-color var(--jm-duration-fast) var(--jm-ease-standard),
+    color var(--jm-duration-fast) var(--jm-ease-standard),
+    background-color var(--jm-duration-fast) var(--jm-ease-standard),
+    opacity var(--jm-duration-fast) var(--jm-ease-standard);
+}
+
+.jm-vitrine-chip:hover {
+  border-color: var(--jm-colour-border-strong);
+  color: var(--jm-colour-text);
+}
+
+.jm-vitrine-chip.is-active {
+  background-color: var(--jm-colour-accent);
+  border-color: var(--jm-colour-accent);
+  color: var(--jm-colour-on-accent);
+}
+
+.jm-vitrine-chip.is-dimmed {
+  opacity: 0.35;
+}
+
+.jm-vitrine-chip:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
+}
+
+.jm-vitrine-chip--note {
+  max-width: 13.5rem;
+}
+
+.jm-vitrine-chip--note span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jm-vitrine-chip--lamp[aria-pressed="true"] {
+  border-color: var(--jm-colour-border-strong);
+  color: var(--jm-colour-text);
+}
+
+/* Automatic Static SVG Fallback */
+.jm-vitrine-fallback {
+  padding: var(--jm-space-4);
+}
+
+.jm-vitrine-fallback__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--jm-space-3);
+  align-items: end;
 }
 
 .jm-shelf-scroll {
@@ -964,12 +1116,12 @@ footer[id] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .jm-reef-card--featured {
+  .jm-project-card--featured {
     grid-column: 1 / -1;
   }
 }
 
-.jm-reef-card {
+.jm-project-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -982,13 +1134,13 @@ footer[id] {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.jm-reef-card:hover,
-.jm-reef-card:focus-within {
+.jm-project-card:hover,
+.jm-project-card:focus-within {
   border-color: var(--jm-colour-accent);
   background-color: var(--jm-colour-surface-sunken);
 }
 
-.jm-reef-card__primary-link {
+.jm-project-card__primary-link {
   display: flex;
   align-items: flex-start;
   gap: var(--jm-space-4);
@@ -996,7 +1148,7 @@ footer[id] {
   color: inherit;
 }
 
-.jm-reef-card__thumb {
+.jm-project-card__thumb {
   width: 56px;
   height: 56px;
   border-radius: var(--jm-radius-sm);
@@ -1009,7 +1161,7 @@ footer[id] {
   padding: 5px;
 }
 
-.jm-reef-card__body {
+.jm-project-card__body {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -1017,21 +1169,21 @@ footer[id] {
   gap: 0.35rem;
 }
 
-.jm-reef-card__top {
+.jm-project-card__top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--jm-space-2);
 }
 
-.jm-reef-card__heading {
+.jm-project-card__heading {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
 }
 
-.jm-reef-card__title {
+.jm-project-card__title {
   font-family: var(--jm-font-family-heading);
   font-size: 1.2rem;
   font-weight: 500;
@@ -1039,24 +1191,24 @@ footer[id] {
   color: var(--jm-colour-text);
 }
 
-.jm-reef-card__arrow {
+.jm-project-card__arrow {
   color: var(--jm-colour-text-secondary);
   transition: transform 0.15s ease, color 0.15s ease;
 }
 
-.jm-reef-card:hover .jm-reef-card__arrow,
-.jm-reef-card:focus-within .jm-reef-card__arrow {
+.jm-project-card:hover .jm-project-card__arrow,
+.jm-project-card:focus-within .jm-project-card__arrow {
   color: var(--jm-colour-accent);
   transform: translateX(3px);
 }
 
-.jm-reef-card__desc {
+.jm-project-card__desc {
   font-size: var(--jm-font-size-sm);
   line-height: 1.55;
   color: var(--jm-colour-text-secondary);
 }
 
-.jm-reef-card__footer {
+.jm-project-card__footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1066,19 +1218,19 @@ footer[id] {
   border-top: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
-.jm-reef-card__meta {
+.jm-project-card__meta {
   font-size: var(--jm-font-size-xs);
   color: var(--jm-colour-text-secondary);
 }
 
-.jm-reef-card__links {
+.jm-project-card__links {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
   flex-shrink: 0;
 }
 
-.jm-reef-card__link {
+.jm-project-card__link {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
@@ -1091,13 +1243,13 @@ footer[id] {
 }
 
 @media (hover: none), (max-width: 639px) {
-  .jm-reef-card__link {
+  .jm-project-card__link {
     min-height: 44px;
     padding: 0.5rem 0.25rem;
   }
 }
 
-.jm-reef-card__link:hover {
+.jm-project-card__link:hover {
   color: var(--jm-colour-link-hover);
 }
 
@@ -1389,97 +1541,10 @@ footer[id] {
   display: none !important;
 }
 
-/* ============================================================================
-   Calm, Deliberate Ambient Motion (prefers-reduced-motion safe)
-   ============================================================================ */
-@keyframes bubbleRise {
-  0% { transform: translateY(0) translateX(0); opacity: 0; }
-  15% { opacity: 0.7; }
-  85% { opacity: 0.45; }
-  100% { transform: translateY(-220px) translateX(8px); opacity: 0; }
-}
-
-@keyframes turtlePatrol {
-  0% { transform: translate(0px, 0px) scale(0.94) scaleX(1); }
-  47% { transform: translate(240px, -6px) scale(1.04) scaleX(1); }
-  50% { transform: translate(240px, -6px) scale(1.04) scaleX(-1); }
-  97% { transform: translate(0px, 6px) scale(0.92) scaleX(-1); }
-  100% { transform: translate(0px, 0px) scale(0.94) scaleX(1); }
-}
-
-@keyframes jellyDrift {
-  0%, 100% { transform: translate(0px, 0px); }
-  50% { transform: translate(-8px, -16px); }
-}
-
-@keyframes jellyPulse {
-  0%, 100% { transform: scaleX(1.06) scaleY(0.94); }
-  50% { transform: scaleX(0.95) scaleY(1.06); }
-}
-
-@keyframes clownfishHover {
-  0%, 100% { transform: translate(0px, 0px) scaleX(1); }
-  48% { transform: translate(24px, -5px) scaleX(1); }
-  52% { transform: translate(24px, -5px) scaleX(-1); }
-  98% { transform: translate(0px, 2px) scaleX(-1); }
-}
-
-@keyframes coralSway {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(1.2deg); }
-}
-
-@keyframes planktonGlow {
-  0%, 100% { opacity: 0.15; transform: translate(0, 0); }
-  50% { opacity: 0.9; transform: translate(4px, -6px); }
-}
-
-.jm-bubble {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
-  background: rgba(255, 255, 255, 0.22);
-  pointer-events: none;
-  z-index: 25;
-  animation: bubbleRise 8s linear infinite;
-}
-
-.jm-sway {
-  transform-origin: 50% 92%;
-  animation: coralSway 6.5s ease-in-out infinite;
-}
-
-.jm-plankton {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background: #6fffe9;
-  box-shadow: 0 0 10px 3px rgba(111, 255, 233, 0.75);
-  pointer-events: none;
-  animation: planktonGlow 4.8s ease-in-out infinite;
-  z-index: 32;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .jm-bubble,
-  .jm-sway,
-  .jm-plankton,
-  .jm-reef-prop--seagrass,
-  .jm-critter-track--turtle,
-  .jm-critter-track--jellyfish,
-  .jm-critter-img--jellyfish,
-  .jm-critter-track--clownfish {
-    animation: none !important;
-  }
-
-  .jm-coral-node,
-  .jm-coral-node__tag,
-  .jm-coral-popover,
-  .jm-reef-card,
-  .jm-reef-card__arrow,
-  .jm-note-item,
-  .jm-reef__bg {
+  .jm-project-card,
+  .jm-project-card__arrow,
+  .jm-note-item {
     transition: none !important;
   }
 }

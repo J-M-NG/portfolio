@@ -1,13 +1,13 @@
 ---
 import profile from '../data/profile.json';
 import IsometricArtefact from './IsometricArtefact.astro';
-import type { ArtefactKind, CoralStage } from '../lib/reef';
+import type { ArtefactKind, ProjectStage } from '../lib/shelf';
 
 export interface ShelfProject {
   slug: string;
   code: string;
   title: string;
-  stage: CoralStage;
+  stage: ProjectStage;
   stageLabel: string;
   stageTagClass: string;
   artefact: ArtefactKind;
@@ -30,7 +30,7 @@ export interface ShelfNote {
 }
 
 export interface StageFilterOption {
-  id: CoralStage;
+  id: ProjectStage;
   label: string;
   count: number;
 }
@@ -44,14 +44,9 @@ interface Props {
 const { projects, notes, activeStages } = Astro.props;
 const initial = projects[0];
 const shelfNotes = notes.slice(0, 3);
-const spinePalettes = [
-  { front: 'var(--iso-terra-top)', side: 'var(--iso-terra-dark)', accent: 'var(--iso-cream-top)', h: 112 },
-  { front: 'var(--iso-stone-top)', side: 'var(--iso-stone-right)', accent: 'var(--iso-brass-light)', h: 100 },
-  { front: 'var(--iso-brass-mid)', side: 'var(--iso-brass-dark)', accent: 'var(--iso-cream-top)', h: 90 },
-];
 ---
 
-<section id="shelf" class="jm-shelf-hero jm-container jm-container--wide" aria-label="Studio shelf showcase">
+<section id="shelf" class="jm-shelf-hero jm-container jm-container--wide" aria-label="Interactive 3D studio shelf">
   <div class="jm-shelf-hero__header">
     <div class="jm-shelf-hero__intro">
       <h1 class="jm-hero-title">{profile.headline}</h1>
@@ -59,7 +54,7 @@ const spinePalettes = [
         Strategy consultant in London building small web tools and AI experiments on weekends.
       </p>
       <p class="jm-shelf-hero__subtitle">
-        Click any isometric piece to interact with it, inspect its maker's mark underneath, or open the full case study. Pull the desk lamp chain on the left to toggle dark mode.
+        Drag to look around the 2-tier studio shelf. Click any sculpture to bring it forward, rotate it 360 degrees, read its underside maker's mark, and play with its moving parts.
       </p>
     </div>
 
@@ -69,8 +64,8 @@ const spinePalettes = [
     </div>
   </div>
 
-  <div id="shelf-stage" class="jm-shelf-stage">
-    <!-- Shelf Top Toolbar: Live Stage Filters + Keyboard Hint -->
+  <div id="shelf-stage" class="jm-shelf-stage" data-mode="shelf">
+    <!-- Shelf Top Toolbar: Live Stage Filters + Interactive Mode Hint -->
     <div class="jm-shelf-toolbar">
       <div class="jm-shelf-filters" role="group" aria-label="Filter shelf and projects by stage">
         <button
@@ -95,110 +90,101 @@ const spinePalettes = [
         ))}
       </div>
       <span id="shelf-status-note" class="jm-shelf-toolbar__hint">
-        Click pieces to play · Use arrow keys to browse
+        Drag to look around · Click any sculpture to inspect
       </span>
     </div>
 
-    <div class="jm-shelf-scroll">
-      <div class="jm-shelf-track" role="toolbar" aria-label="Interactive studio shelf">
-        <div class="jm-shelf-objects">
-          <!-- Functional Isometric Brass Desk Lamp (synced with site theme) -->
-          <button
-            type="button"
-            id="shelf-lamp-toggle"
-            class="jm-shelf-lamp"
-            data-shelf-nav="lamp"
-            aria-label="Toggle studio lamp between light and dark mode"
-            aria-pressed="false"
-            title="Pull lamp chain to toggle light and dark mode"
-          >
-            <svg width="86" height="136" viewBox="0 0 96 148" fill="none" aria-hidden="true">
-              <ellipse cx="44" cy="140" rx="28" ry="7" fill="var(--iso-shadow)" />
-              <polygon points="44,124 72,134 44,144 16,134" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
-              <polygon points="16,134 44,144 44,148 16,138" fill="var(--iso-stone-left)" />
-              <polygon points="44,144 72,134 72,138 44,148" fill="var(--iso-stone-right)" />
-              <path d="M36 132 L36 62 L52 44" stroke="var(--iso-brass-mid)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M35 132 L35 62 L51 44" stroke="var(--iso-brass-light)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="36" cy="62" r="4.5" fill="var(--iso-brass-dark)" />
-              <circle cx="35.5" cy="61.5" r="2" fill="var(--iso-brass-light)" />
-              <polygon points="46,36 80,48 72,66 38,54" fill="var(--iso-stone-left)" stroke="var(--iso-rim)" stroke-width="0.7" />
-              <polygon points="46,36 80,48 74,40 42,29" fill="var(--iso-stone-top)" stroke="var(--iso-rim)" stroke-width="0.9" />
-              <ellipse class="jm-shelf-lamp__bulb" cx="60" cy="59" rx="14" ry="5" transform="rotate(19 60 59)" fill="var(--iso-brass-light)" />
-              <g class="jm-shelf-lamp__chain">
-                <line x1="48" y1="56" x2="48" y2="88" stroke="var(--iso-brass-light)" stroke-width="1.4" stroke-dasharray="2 2" />
-                <circle cx="48" cy="91" r="3.2" fill="var(--iso-brass-mid)" stroke="var(--iso-brass-dark)" stroke-width="1" />
-              </g>
-            </svg>
-            <span id="shelf-lamp-status" class="jm-shelf-lamp__label">Lamp off</span>
+    <!-- 3D Orthographic Vitrine Viewport -->
+    <div id="vitrine-viewport" class="jm-vitrine-viewport">
+      <div
+        id="vitrine-canvas-host"
+        class="jm-vitrine-canvas-host"
+        aria-label="Interactive 3D isometric studio shelf"
+      ></div>
+
+      <!-- Subtle Hover Label (visible only when hovering a 3D piece in shelf mode) -->
+      <div id="vitrine-hover-label" class="jm-vitrine-hover-label is-hidden" aria-hidden="true"></div>
+
+      <!-- Inspect & Play Controls Bar (visible only when inspecting an object) -->
+      <div id="vitrine-inspect-bar" class="jm-vitrine-inspect-bar is-hidden" role="toolbar" aria-label="Object inspection controls">
+        <div class="jm-vitrine-inspect-bar__group">
+          <button type="button" id="vitrine-play-btn" class="jm-button jm-vitrine-btn">
+            Play mechanism
           </button>
-
-          <!-- Project Isometric Sculptures -->
-          <div class="jm-shelf-sculptures" role="group" aria-label="Project sculptures">
-            {projects.map((p, idx) => (
-              <button
-                type="button"
-                class={`jm-shelf-piece${idx === 0 ? ' is-selected' : ''}`}
-                data-shelf-item={p.slug}
-                data-shelf-nav={p.slug}
-                data-artefact={p.artefact}
-                data-stage={p.stage}
-                aria-pressed={idx === 0 ? 'true' : 'false'}
-                aria-label={`${p.title} (${p.stageLabel})`}
-              >
-                <IsometricArtefact
-                  kind={p.artefact}
-                  stage={p.stage}
-                  size="shelf"
-                  interactive={true}
-                  idPrefix={`shelf-${p.slug}`}
-                />
-                <span class="jm-shelf-piece__label">{p.title}</span>
-              </button>
-            ))}
-          </div>
-
-          <!-- Isometric Pull-Out Field Note Books -->
-          {shelfNotes.length > 0 && (
-            <div class="jm-shelf-books" role="group" aria-label="Field note notebooks">
-              {shelfNotes.map((n, i) => {
-                const pal = spinePalettes[i % spinePalettes.length];
-                return (
-                  <button
-                    type="button"
-                    class="jm-shelf-book"
-                    data-shelf-note={n.slug}
-                    data-shelf-nav={`note-${n.slug}`}
-                    aria-pressed="false"
-                    aria-label={`Field note: ${n.title}`}
-                    title={n.title}
-                  >
-                    <svg width="32" height={pal.h} viewBox={`0 0 34 ${pal.h}`} fill="none" aria-hidden="true">
-                      <polygon points="6,10 22,2 32,6 16,14" fill="var(--iso-cream-top)" stroke="var(--iso-rim)" stroke-width="0.6" />
-                      <polygon points={`6,10 16,14 16,${pal.h - 4} 6,${pal.h - 8}`} fill={pal.front} stroke="var(--iso-rim)" stroke-width="0.6" />
-                      <polygon points={`16,14 32,6 32,${pal.h - 12} 16,${pal.h - 4}`} fill={pal.side} />
-                      <line x1="8" y1="24" x2="14" y2="27" stroke={pal.accent} stroke-width="1.5" />
-                      <line x1="8" y1={pal.h - 20} x2="14" y2={pal.h - 17} stroke={pal.accent} stroke-width="1.5" />
-                    </svg>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <button type="button" id="vitrine-flip-btn" class="jm-button jm-button--secondary jm-vitrine-btn" aria-pressed="false">
+            Flip underside
+          </button>
+          <button type="button" id="vitrine-reset-btn" class="jm-button jm-button--ghost jm-vitrine-btn">
+            Reset angle
+          </button>
         </div>
+        <button type="button" id="vitrine-return-btn" class="jm-button jm-button--ghost jm-vitrine-btn">
+          ← Return to shelf
+        </button>
+      </div>
 
-        <!-- Floating Architectural Isometric Shelf Plank -->
-        <div class="jm-shelf-plank" aria-hidden="true">
-          <svg viewBox="0 0 960 30" preserveAspectRatio="none">
-            <polygon points="16,0 944,0 960,10 0,10" fill="var(--iso-shelf-top)" />
-            <rect x="0" y="10" width="960" height="11" fill="var(--iso-shelf-front)" />
-            <rect x="0" y="10" width="960" height="1.2" fill="var(--iso-brass-mid)" opacity="0.6" />
-            <polygon points="10,21 950,21 938,30 22,30" fill="var(--iso-shadow)" />
-          </svg>
+      <!-- Automatic Static Isometric SVG Fallback (shown if WebGL unavailable or reduced motion) -->
+      <div id="vitrine-fallback" class="jm-vitrine-fallback is-hidden" aria-label="Static studio shelf">
+        <div class="jm-vitrine-fallback__grid">
+          {projects.map((p, idx) => (
+            <button
+              type="button"
+              class={`jm-shelf-piece${idx === 0 ? ' is-selected' : ''}`}
+              data-fallback-item={p.slug}
+              data-stage={p.stage}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              <IsometricArtefact
+                kind={p.artefact}
+                stage={p.stage}
+                size="shelf"
+                interactive={true}
+                idPrefix={`fb-${p.slug}`}
+              />
+              <span class="jm-shelf-piece__label">{p.title}</span>
+            </button>
+          ))}
         </div>
       </div>
     </div>
 
-    <!-- Clean ui-kit Dossier Inspector & Tactile Flip Underside Stamp -->
+    <!-- Accessible Quick-Select Strip for Keyboard & Direct Inspection -->
+    <div class="jm-vitrine-quickbar" role="toolbar" aria-label="Select a shelf piece to inspect">
+      <div class="jm-vitrine-quickbar__items">
+        {projects.map((p) => (
+          <button
+            type="button"
+            class="jm-vitrine-chip"
+            data-quick-inspect={p.slug}
+            data-stage={p.stage}
+            aria-pressed="false"
+          >
+            <span class="jm-num">{p.code.replace('No. ', '')}</span>
+            <span>{p.title}</span>
+          </button>
+        ))}
+        {shelfNotes.map((n) => (
+          <button
+            type="button"
+            class="jm-vitrine-chip jm-vitrine-chip--note"
+            data-quick-inspect={n.slug}
+            aria-pressed="false"
+          >
+            <span>Note: {n.title}</span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        id="vitrine-lamp-btn"
+        class="jm-vitrine-chip jm-vitrine-chip--lamp"
+        aria-pressed="false"
+      >
+        Desk lamp: Off
+      </button>
+    </div>
+
+    <!-- Clean ui-kit Dossier Inspector Strip -->
     {initial && (
       <div id="shelf-inspector" class="jm-shelf-inspector" aria-live="polite">
         <div class="jm-shelf-inspector__main">
@@ -220,43 +206,23 @@ const spinePalettes = [
         </div>
 
         <div class="jm-shelf-inspector__plaque">
-          <div class="jm-shelf-flip-scene">
-            <div class="jm-shelf-flip-card" id="inspector-stamp-box" data-flipped="false">
-              <!-- Front Face: Engraved Shelf Plaque -->
-              <div class="jm-shelf-flip-face jm-shelf-stamp">
-                <div class="jm-shelf-stamp__head">
-                  <span class="jm-shelf-stamp__label">Shelf plaque</span>
-                  <span id="inspector-stamp-code" class="jm-secondary-text jm-num">{initial.code}</span>
-                </div>
-                <p id="inspector-plaque-text" class="jm-shelf-stamp__quote">“{initial.plaque}”</p>
-                <button
-                  type="button"
-                  id="inspector-flip-btn"
-                  class="jm-button jm-button--ghost jm-shelf-stamp__toggle"
-                  aria-expanded="false"
-                >
-                  Pick up and check underside →
-                </button>
-              </div>
-
-              <!-- Back Face: Stamped Maker's Mark -->
-              <div class="jm-shelf-flip-face jm-shelf-flip-face--back jm-shelf-stamp jm-shelf-stamp--back">
-                <div class="jm-shelf-stamp__head">
-                  <span class="jm-shelf-stamp__label">Underside stamp</span>
-                  <span id="inspector-stamp-code-back" class="jm-secondary-text jm-num">{initial.code}</span>
-                </div>
-                <p id="inspector-underside-text" class="jm-shelf-stamp__underside">
-                  {initial.underside}
-                </p>
-                <button
-                  type="button"
-                  id="inspector-unflip-btn"
-                  class="jm-button jm-button--ghost jm-shelf-stamp__toggle"
-                >
-                  ← Set back on shelf
-                </button>
-              </div>
+          <div class="jm-shelf-stamp" id="inspector-stamp-box" data-flipped="false">
+            <div class="jm-shelf-stamp__head">
+              <span id="inspector-stamp-label" class="jm-shelf-stamp__label">Shelf plaque</span>
+              <span id="inspector-stamp-code" class="jm-secondary-text jm-num">{initial.code}</span>
             </div>
+            <p id="inspector-plaque-text" class="jm-shelf-stamp__quote">“{initial.plaque}”</p>
+            <p id="inspector-underside-text" class="jm-shelf-stamp__underside is-hidden">
+              {initial.underside}
+            </p>
+            <button
+              type="button"
+              id="inspector-flip-btn"
+              class="jm-button jm-button--ghost jm-shelf-stamp__toggle"
+              aria-expanded="false"
+            >
+              Read underside stamp →
+            </button>
           </div>
         </div>
       </div>
