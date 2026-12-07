@@ -112,59 +112,68 @@ export function applyMaterialTheme(
   isDark: boolean,
 ): void {
   if (isDark) {
-    palette.obsidian.color.setHex(0x1c222c);
-    palette.obsidian.emissive.setHex(0x0b1018);
-    palette.obsidian.emissiveIntensity = 0.28;
-    palette.obsidian.roughness = 0.56;
+    palette.obsidian.color.setHex(0x1f2530);
+    palette.obsidian.emissive.setHex(0x0a0e14);
+    palette.obsidian.emissiveIntensity = 0.24;
+    palette.obsidian.roughness = 0.78;
+    palette.obsidian.metalness = 0.08;
 
-    palette.graphite.color.setHex(0x3b4556);
-    palette.graphite.emissive.setHex(0x101620);
-    palette.graphite.emissiveIntensity = 0.24;
-    palette.graphite.roughness = 0.44;
+    palette.graphite.color.setHex(0x3c4657);
+    palette.graphite.emissive.setHex(0x0e141c);
+    palette.graphite.emissiveIntensity = 0.2;
+    palette.graphite.roughness = 0.64;
+    palette.graphite.metalness = 0.18;
 
-    palette.slate.color.setHex(0x262e3a);
-    palette.slate.emissive.setHex(0x0c1118);
-    palette.slate.emissiveIntensity = 0.22;
-    palette.slate.roughness = 0.65;
+    palette.slate.color.setHex(0x28303d);
+    palette.slate.emissive.setHex(0x0b0f16);
+    palette.slate.emissiveIntensity = 0.2;
+    palette.slate.roughness = 0.84;
+    palette.slate.metalness = 0.06;
 
-    palette.silver.color.setHex(0xe2eaf6);
-    palette.silver.emissive.setHex(0x1f2a38);
-    palette.silver.emissiveIntensity = 0.28;
-    palette.silver.metalness = 0.52;
+    palette.silver.color.setHex(0xd6dfec);
+    palette.silver.emissive.setHex(0x1b2430);
+    palette.silver.emissiveIntensity = 0.22;
+    palette.silver.roughness = 0.4;
+    palette.silver.metalness = 0.42;
 
-    palette.alabaster.color.setHex(0xe4eaf2);
-    palette.alabaster.emissive.setHex(0x161c26);
-    palette.alabaster.emissiveIntensity = 0.16;
+    palette.alabaster.color.setHex(0xe2e8f0);
+    palette.alabaster.emissive.setHex(0x141a22);
+    palette.alabaster.emissiveIntensity = 0.14;
 
-    palette.frostedGlass.color.setHex(0xa8c2e2);
-    palette.frostedGlass.emissive.setHex(0x1e2c40);
-    palette.frostedGlass.emissiveIntensity = 0.28;
-    palette.frostedGlass.opacity = 0.54;
+    palette.frostedGlass.color.setHex(0xa2bcdc);
+    palette.frostedGlass.emissive.setHex(0x1b2738);
+    palette.frostedGlass.emissiveIntensity = 0.22;
+    palette.frostedGlass.opacity = 0.52;
+    palette.frostedGlass.roughness = 0.38;
 
-    palette.edgeRim.color.setHex(0xe6effc);
-    palette.edgeRim.opacity = 0.52;
+    palette.edgeRim.color.setHex(0xe4edf9);
+    palette.edgeRim.opacity = 0.5;
 
-    palette.blueprintLine.color.setHex(0xaec2de);
+    palette.blueprintLine.color.setHex(0xaac0dc);
   } else {
     palette.obsidian.color.setHex(0x171a20);
     palette.obsidian.emissive.setHex(0x000000);
     palette.obsidian.emissiveIntensity = 0;
-    palette.obsidian.roughness = 0.74;
+    palette.obsidian.roughness = 0.8;
+    palette.obsidian.metalness = 0.12;
 
     palette.graphite.color.setHex(0x2c323c);
     palette.graphite.emissive.setHex(0x000000);
     palette.graphite.emissiveIntensity = 0;
-    palette.graphite.roughness = 0.54;
+    palette.graphite.roughness = 0.64;
+    palette.graphite.metalness = 0.28;
 
     palette.slate.color.setHex(0x232830);
     palette.slate.emissive.setHex(0x000000);
     palette.slate.emissiveIntensity = 0;
-    palette.slate.roughness = 0.82;
+    palette.slate.roughness = 0.86;
+    palette.slate.metalness = 0.08;
 
     palette.silver.color.setHex(0xbcc6d4);
     palette.silver.emissive.setHex(0x000000);
     palette.silver.emissiveIntensity = 0;
-    palette.silver.metalness = 0.82;
+    palette.silver.roughness = 0.34;
+    palette.silver.metalness = 0.65;
 
     palette.alabaster.color.setHex(0xebeef2);
     palette.alabaster.emissive.setHex(0x000000);
@@ -174,6 +183,7 @@ export function applyMaterialTheme(
     palette.frostedGlass.emissive.setHex(0x000000);
     palette.frostedGlass.emissiveIntensity = 0;
     palette.frostedGlass.opacity = 0.46;
+    palette.frostedGlass.roughness = 0.28;
 
     palette.edgeRim.color.setHex(0x0f1216);
     palette.edgeRim.opacity = 0.2;
