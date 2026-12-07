@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   applyMaterialTheme,
   buildSculpture,
@@ -118,7 +119,7 @@ export function createVitrineScene(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = isDark ? 1.08 : 1.0;
+  renderer.toneMappingExposure = isDark ? 1.18 : 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.display = 'block';
@@ -126,6 +127,12 @@ export function createVitrineScene(
   renderer.domElement.style.height = '100%';
   container.appendChild(renderer.domElement);
   container.style.touchAction = 'pan-y';
+
+  // Procedural studio reflection environment so metallic trims and obsidian bevels catch light
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = isDark ? 0.65 : 0.28;
 
   // Orthographic (true isometric) camera
   const camera = new THREE.OrthographicCamera(-6, 6, 3.6, -3.6, 0.1, 60);
@@ -157,15 +164,15 @@ export function createVitrineScene(
 
   // Neutral gallery lighting rig calibrated for carved obsidian & smoked glass
   const hemiLight = new THREE.HemisphereLight(
-    isDark ? 0x4a586e : 0xf7f9fc,
-    isDark ? 0x101318 : 0xd8dde6,
-    isDark ? 0.8 : 1.1,
+    isDark ? 0x9eb4d4 : 0xf7f9fc,
+    isDark ? 0x222936 : 0xd8dde6,
+    isDark ? 1.35 : 1.1,
   );
   scene.add(hemiLight);
 
   const keyLight = new THREE.DirectionalLight(
-    isDark ? 0xdce8f8 : 0xffffff,
-    isDark ? 1.45 : 1.9,
+    isDark ? 0xeef4ff : 0xffffff,
+    isDark ? 2.25 : 1.9,
   );
   keyLight.position.set(7.5, 12.5, 8.5);
   keyLight.castShadow = true;
@@ -181,15 +188,15 @@ export function createVitrineScene(
   scene.add(keyLight);
 
   const rimLight = new THREE.DirectionalLight(
-    isDark ? 0x8fb4e8 : 0xeef4ff,
-    isDark ? 1.2 : 0.75,
+    isDark ? 0xa4c6f2 : 0xeef4ff,
+    isDark ? 1.55 : 0.75,
   );
   rimLight.position.set(-8, 6, -7);
   scene.add(rimLight);
 
   const fillLight = new THREE.DirectionalLight(
-    0xdbe6f5,
-    isDark ? 0.5 : 0.3,
+    isDark ? 0xc8dcf5 : 0xdbe6f5,
+    isDark ? 0.95 : 0.3,
   );
   fillLight.position.set(-6, 3, 8);
   scene.add(fillLight);
@@ -203,22 +210,38 @@ export function createVitrineScene(
   scene.add(vitrineGroup);
 
   const shelfMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x181b20 : 0xe2e6ec,
-    roughness: 0.84,
-    metalness: 0.05,
+    color: isDark ? 0x3e4858 : 0xe2e6ec,
+    emissive: new THREE.Color(isDark ? 0x10151d : 0x000000),
+    emissiveIntensity: isDark ? 0.25 : 0,
+    roughness: isDark ? 0.62 : 0.84,
+    metalness: isDark ? 0.15 : 0.05,
   });
   const uprightMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x272d36 : 0x343a44,
-    roughness: 0.72,
-    metalness: 0.25,
+    color: isDark ? 0x6d7a8f : 0x343a44,
+    roughness: isDark ? 0.48 : 0.72,
+    metalness: isDark ? 0.38 : 0.25,
   });
   const trimMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x687588 : 0xb0bac8,
-    roughness: 0.34,
-    metalness: 0.8,
+    color: isDark ? 0xc4d1e2 : 0xb0bac8,
+    emissive: new THREE.Color(isDark ? 0x1b2432 : 0x000000),
+    emissiveIntensity: isDark ? 0.3 : 0,
+    roughness: 0.28,
+    metalness: isDark ? 0.55 : 0.8,
+  });
+  const shelfEdgeMat = new THREE.LineBasicMaterial({
+    color: isDark ? 0x9bb0cc : 0x4a5568,
+    transparent: true,
+    opacity: isDark ? 0.5 : 0.18,
   });
 
   const architectureMaterials = [shelfMat, uprightMat, trimMat];
+
+  const addArchitectureEdges = (mesh: THREE.Mesh): void => {
+    const edgesGeo = new THREE.EdgesGeometry(mesh.geometry, 25);
+    const lines = new THREE.LineSegments(edgesGeo, shelfEdgeMat);
+    lines.renderOrder = 2;
+    mesh.add(lines);
+  };
 
   const shelfYs = [TOP_SHELF_Y, BOTTOM_SHELF_Y];
   for (const sy of shelfYs) {
@@ -229,11 +252,12 @@ export function createVitrineScene(
     plank.position.set(0, sy - SHELF_THICKNESS / 2, 0);
     plank.receiveShadow = true;
     plank.castShadow = true;
+    addArchitectureEdges(plank);
     vitrineGroup.add(plank);
 
     // Anodised silver front trim strip
     const frontTrim = new THREE.Mesh(
-      new THREE.BoxGeometry(SHELF_WIDTH + 0.02, 0.024, 0.028),
+      new THREE.BoxGeometry(SHELF_WIDTH + 0.02, 0.026, 0.03),
       trimMat,
     );
     frontTrim.position.set(0, sy - SHELF_THICKNESS * 0.45, SHELF_DEPTH / 2 + 0.01);
@@ -259,6 +283,7 @@ export function createVitrineScene(
     );
     rearPost.position.set(xPos, uprightCenterY, -SHELF_DEPTH / 2 + 0.14);
     rearPost.castShadow = true;
+    addArchitectureEdges(rearPost);
     vitrineGroup.add(rearPost);
 
     for (const sy of shelfYs) {
@@ -267,6 +292,7 @@ export function createVitrineScene(
         uprightMat,
       );
       arm.position.set(xPos, sy - SHELF_THICKNESS - 0.02, -0.04);
+      addArchitectureEdges(arm);
       vitrineGroup.add(arm);
     }
   }
@@ -419,25 +445,41 @@ export function createVitrineScene(
 
   const applyThemeVisuals = (): void => {
     scene.background = new THREE.Color(resolveStageBackgroundColor(isDark));
-    renderer.toneMappingExposure = isDark ? 1.08 : 1.0;
+    scene.environmentIntensity = isDark ? 0.65 : 0.28;
+    renderer.toneMappingExposure = isDark ? 1.18 : 1.0;
 
-    hemiLight.color.setHex(isDark ? 0x4a586e : 0xf7f9fc);
-    hemiLight.groundColor.setHex(isDark ? 0x101318 : 0xd8dde6);
-    hemiLight.intensity = isDark ? 0.8 : 1.1;
+    hemiLight.color.setHex(isDark ? 0x9eb4d4 : 0xf7f9fc);
+    hemiLight.groundColor.setHex(isDark ? 0x222936 : 0xd8dde6);
+    hemiLight.intensity = isDark ? 1.35 : 1.1;
 
-    keyLight.color.setHex(isDark ? 0xdce8f8 : 0xffffff);
-    keyLight.intensity = isDark ? 1.45 : 1.9;
+    keyLight.color.setHex(isDark ? 0xeef4ff : 0xffffff);
+    keyLight.intensity = isDark ? 2.25 : 1.9;
 
-    rimLight.color.setHex(isDark ? 0x8fb4e8 : 0xeef4ff);
-    rimLight.intensity = isDark ? 1.2 : 0.75;
+    rimLight.color.setHex(isDark ? 0xa4c6f2 : 0xeef4ff);
+    rimLight.intensity = isDark ? 1.55 : 0.75;
 
-    fillLight.intensity = isDark ? 0.5 : 0.3;
+    fillLight.color.setHex(isDark ? 0xc8dcf5 : 0xdbe6f5);
+    fillLight.intensity = isDark ? 0.95 : 0.3;
 
     selectionLight.color.setHex(isDark ? 0x6cd0ff : 0x3a96ea);
 
-    shelfMat.color.setHex(isDark ? 0x181b20 : 0xe2e6ec);
-    uprightMat.color.setHex(isDark ? 0x272d36 : 0x343a44);
-    trimMat.color.setHex(isDark ? 0x687588 : 0xb0bac8);
+    shelfMat.color.setHex(isDark ? 0x3e4858 : 0xe2e6ec);
+    shelfMat.emissive.setHex(isDark ? 0x10151d : 0x000000);
+    shelfMat.emissiveIntensity = isDark ? 0.25 : 0;
+    shelfMat.roughness = isDark ? 0.62 : 0.84;
+    shelfMat.metalness = isDark ? 0.15 : 0.05;
+
+    uprightMat.color.setHex(isDark ? 0x6d7a8f : 0x343a44);
+    uprightMat.roughness = isDark ? 0.48 : 0.72;
+    uprightMat.metalness = isDark ? 0.38 : 0.25;
+
+    trimMat.color.setHex(isDark ? 0xc4d1e2 : 0xb0bac8);
+    trimMat.emissive.setHex(isDark ? 0x1b2432 : 0x000000);
+    trimMat.emissiveIntensity = isDark ? 0.3 : 0;
+    trimMat.metalness = isDark ? 0.55 : 0.8;
+
+    shelfEdgeMat.color.setHex(isDark ? 0x9bb0cc : 0x4a5568);
+    shelfEdgeMat.opacity = (isDark ? 0.5 : 0.18) * shelfOpacity;
 
     applyMaterialTheme(palette, isDark);
     for (const s of sculptures) {
@@ -715,6 +757,8 @@ export function createVitrineScene(
       renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
 
       disposeObjectResources(scene);
+      envRT.dispose();
+      pmremGenerator.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -770,6 +814,7 @@ export function createVitrineScene(
       mat.transparent = shelfTransparent;
       mat.depthWrite = !shelfTransparent;
     }
+    shelfEdgeMat.opacity = (isDark ? 0.5 : 0.18) * shelfOpacity;
 
     // Update contact shadow discs
     for (const [key, disc] of shadowDiscs.entries()) {
