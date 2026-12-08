@@ -6,7 +6,7 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import IsometricArtefact from '../../components/IsometricArtefact.astro';
 import profile from '../../data/profile.json';
 import githubMetaFile from '../../data/github-meta.json';
-import { STAGES } from '../../lib/shelf';
+import { STAGES, getStageMeta } from '../../lib/shelf';
 
 export async function getStaticPaths() {
   const stageOrder: Record<string, number> = { live: 0, mvp: 1, prototype: 2, idea: 3 };
@@ -35,6 +35,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   : `${import.meta.env.BASE_URL}/`;
 
 const data = entry.data;
+const stageMeta = getStageMeta(data.stage);
 
 const stageIds = ['idea', 'prototype', 'mvp', 'live'];
 const activeStageIdx = stageIds.indexOf(data.stage);
@@ -72,7 +73,7 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
 
       <header class="jm-case-study__header jm-stack">
         <div class="jm-detail-hero">
-          <div class="jm-detail-sprite-box">
+          <div class="jm-detail-sprite">
             <IsometricArtefact
               kind={data.artefact ?? 'monoliths'}
               stage={data.stage}
@@ -84,6 +85,11 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
           <div class="jm-stack jm-stack--tight">
             <h1 class="jm-case-study__title">{data.title}</h1>
             <p class="jm-case-study__summary">{data.summary}</p>
+            <ul class="jm-meta">
+              <li><span class={`jm-status ${stageMeta.statusClass}`}>{stageMeta.label}</span></li>
+              <li class="jm-num">Started {data.plantedDate}</li>
+              {!repoUrl && <li>Private repository</li>}
+            </ul>
           </div>
         </div>
 
@@ -99,7 +105,7 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
                 href={repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class={data.demoUrl ? 'jm-button jm-button--secondary' : 'jm-button'}
+                class={data.demoUrl ? 'jm-button jm-button--tonal' : 'jm-button'}
               >
                 Open GitHub repository ↗
               </a>
@@ -108,7 +114,7 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
         )}
       </header>
 
-      <section aria-label="Project stage" class="jm-stack jm-stack--tight">
+      <section aria-label="Project stage and stack" class="jm-section jm-stack">
         <ol class="jm-stepper">
           {STAGES.map((st, i) => {
             const stateClass =
@@ -129,42 +135,18 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
             );
           })}
         </ol>
-      </section>
 
-      <section aria-label="At a glance" class="jm-stack jm-stack--tight">
-        <h2>At a glance</h2>
-        <dl class="jm-summary-list jm-summary-list--no-actions">
-          <div class="jm-summary-list__row">
-            <dt>Timeline</dt>
-            <dd class="jm-num">Started {data.plantedDate}</dd>
-          </div>
-          {data.tools.length > 0 && (
+        {data.tools.length > 0 && (
+          <dl class="jm-summary-list jm-summary-list--no-actions">
             <div class="jm-summary-list__row">
               <dt>Stack</dt>
               <dd>{data.tools.join(', ')}</dd>
             </div>
-          )}
-          <div class="jm-summary-list__row">
-            <dt>Links</dt>
-            <dd class="jm-cluster">
-              {data.demoUrl && (
-                <a href={data.demoUrl} target="_blank" rel="noopener noreferrer">
-                  Live site ↗
-                </a>
-              )}
-              {repoUrl ? (
-                <a href={repoUrl} target="_blank" rel="noopener noreferrer">
-                  {data.githubRepo} ↗
-                </a>
-              ) : (
-                <span class="jm-secondary-text">Private repository</span>
-              )}
-            </dd>
-          </div>
-        </dl>
+          </dl>
+        )}
       </section>
 
-      <section class="jm-stack jm-stack--tight" aria-label="Context and build notes">
+      <section class="jm-section jm-stack jm-stack--tight" aria-label="Context and build notes">
         <h2>Context</h2>
         <div class="jm-prose">
           <Content />
@@ -172,14 +154,14 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       </section>
 
       {data.screenshotImage && (
-        <figure class="jm-stack jm-stack--tight" style="margin: 0;">
+        <figure class="jm-case-study__figure jm-stack jm-stack--tight">
           <img
             src={`${baseUrl}${data.screenshotImage.replace(/^\//, '')}`}
             alt={data.screenshotCaption || `${data.title} screenshot`}
-            style="width: 100%; border-radius: var(--jm-radius-sm); border: var(--jm-border-width) solid var(--jm-hairline);"
+            class="jm-case-study__img"
           />
           {data.screenshotCaption && (
-            <figcaption class="jm-secondary-text" style="font-size: var(--jm-font-size-xs);">
+            <figcaption class="jm-secondary-text jm-case-study__caption">
               {data.screenshotCaption}
             </figcaption>
           )}
@@ -187,7 +169,7 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       )}
 
       {data.decisions && data.decisions.length > 0 && (
-        <section class="jm-stack jm-stack--tight" aria-label="Key product trade-offs">
+        <section class="jm-section jm-stack jm-stack--tight" aria-label="Key product trade-offs">
           <h2>Key trade-offs</h2>
           <ul class="jm-takeaways">
             {data.decisions.map((decision) => (
@@ -198,7 +180,7 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       )}
 
       {data.takeaways && data.takeaways.length > 0 && (
-        <section class="jm-stack jm-stack--tight" aria-label="Lessons learned">
+        <section class="jm-section jm-stack jm-stack--tight" aria-label="Lessons learned">
           <h2>Lessons</h2>
           <ul class="jm-takeaways">
             {data.takeaways.map((item) => (
@@ -209,8 +191,11 @@ const syncedAt = githubMetaFile.syncedAt || '26 November 2026';
       )}
 
       {ghMeta && (
-        <section class="jm-stack jm-stack--tight" aria-label="Repository telemetry">
-          <h2>Repository telemetry</h2>
+        <section class="jm-section jm-stack jm-stack--tight" aria-label="Repository telemetry">
+          <div class="jm-chapter__head">
+            <h2>Repository telemetry</h2>
+            <span class="jm-secondary-text jm-num jm-case-study__caption">Synced {syncedAt}</span>
+          </div>
           <dl class="jm-figures">
             <div>
               <dt>Primary language</dt>

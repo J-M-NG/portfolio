@@ -13,40 +13,42 @@ const { name, email, githubUrl, linkedinUrl } = Astro.props;
 <footer id="contact" class="jm-footer jm-site-footer">
   <div class="jm-container jm-container--wide jm-footer__inner jm-site-footer__inner">
     <div class="jm-section-grid">
-      <div class="jm-section-grid__intro">
-        <h2 class="jm-chapter__title">Get in touch</h2>
+      <div class="jm-section-grid__intro jm-stack jm-stack--tight">
+        <h2 class="jm-site-footer__title">Get in touch</h2>
         <p class="jm-secondary-text">
           Best way to reach me is by email or LinkedIn.
         </p>
       </div>
       <div class="jm-section-grid__body jm-stack">
-        <div class="jm-cluster">
+        <div class="jm-site-footer__actions">
           {email && (
-            <button id="copy-email-btn" type="button" class="jm-button" data-email={email}>
+            <button id="copy-email-btn" type="button" class="jm-button jm-button--tonal" data-email={email}>
               Copy email address
             </button>
           )}
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class={email ? 'jm-button jm-button--secondary' : 'jm-button'}
-          >
-            Open GitHub
-          </a>
-          {linkedinUrl && (
+          <div class="jm-site-footer__links">
             <a
-              href={linkedinUrl}
+              href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="jm-button jm-button--secondary"
+              class="jm-site-footer__link"
             >
-              Open LinkedIn
+              GitHub ↗
             </a>
-          )}
+            {linkedinUrl && (
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="jm-site-footer__link"
+              >
+                LinkedIn ↗
+              </a>
+            )}
+          </div>
         </div>
         <p class="jm-colophon">
-          {name} · London · Built with Astro, Three.js, and J-M-NG/ui-kit · Zero React · 228/228 WCAG AA contrast pairs verified
+          {name} · London · Built with Astro, Three.js, and ui-kit
         </p>
       </div>
     </div>

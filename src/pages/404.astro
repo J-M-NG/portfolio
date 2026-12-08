@@ -14,19 +14,19 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   description="The page you requested could not be found."
 >
   <div class="jm-page">
-    <SiteHeader name={profile.name} baseUrl={baseUrl} currentPath="note" />
+    <SiteHeader name={profile.name} baseUrl={baseUrl} currentPath="other" />
 
     <main id="main" class="jm-container jm-case-study jm-stack jm-stack--loose">
-      <div class="jm-panel jm-empty jm-stack">
+      <section class="jm-not-found jm-stack">
         <h1 class="jm-case-study__title">Page not found</h1>
-        <p class="jm-secondary-text">
+        <p class="jm-case-study__summary">
           That link does not match a project or thought on this site.
         </p>
         <div class="jm-cluster">
           <a href={baseUrl} class="jm-button">Back to the shelf</a>
-          <a href={`${baseUrl}#projects`} class="jm-button jm-button--secondary">View projects</a>
+          <a href={`${baseUrl}#notes`} class="jm-back-link">Read thoughts</a>
         </div>
-      </div>
+      </section>
     </main>
 
     <SiteFooter

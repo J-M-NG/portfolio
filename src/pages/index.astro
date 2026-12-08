@@ -43,10 +43,7 @@ const sortedProjects = projectEntries
   })
   .sort((a, b) => a.order - b.order || stageOrder[a.stage] - stageOrder[b.stage]);
 
-const projects = sortedProjects.map((p, idx) => ({
-  ...p,
-  code: `No. ${String(idx + 1).padStart(2, '0')}`,
-}));
+const projects = sortedProjects;
 
 const activeStages = [...STAGES]
   .reverse()
@@ -75,11 +72,10 @@ const notes = noteEntries
 const clientPayload = {
   projects: projects.map((p) => ({
     slug: p.slug,
-    code: p.code,
     title: p.title,
     stage: p.stage,
     stageLabel: p.stageLabel,
-    stageTagClass: p.stageTagClass,
+    stageStatusClass: p.stageStatusClass,
     artefact: p.artefact,
     summary: p.summary,
     leadTakeaway: p.leadTakeaway,
@@ -101,7 +97,7 @@ const clientPayload = {
       <ShelfHero projects={projects} activeStages={activeStages} />
 
       <!-- About -->
-      <section id="about" class="jm-chapter jm-container jm-container--wide">
+      <section id="about" class="jm-section jm-chapter jm-container jm-container--wide">
         <div class="jm-section-grid">
           <div class="jm-section-grid__intro jm-stack jm-stack--tight">
             <h2 class="jm-chapter__title">About</h2>
@@ -130,7 +126,7 @@ const clientPayload = {
       />
 
       <!-- Thoughts -->
-      <section id="notes" class="jm-chapter jm-container jm-container--wide">
+      <section id="notes" class="jm-section jm-chapter jm-container jm-container--wide">
         <div class="jm-section-grid">
           <div class="jm-section-grid__intro jm-stack jm-stack--tight">
             <h2 class="jm-chapter__title">Thoughts</h2>
@@ -140,31 +136,28 @@ const clientPayload = {
           </div>
 
           <div class="jm-section-grid__body">
-            <div id="notes-list" class="jm-notes-list">
+            <ul id="notes-list" class="jm-list jm-notes-list">
               {notes.map((n) => {
                 const linkedProject = projects.find((p) => p.slug === n.projectSlug);
                 const showLinkedProject =
                   linkedProject &&
                   linkedProject.title.trim().toLowerCase() !== n.tag.trim().toLowerCase();
                 return (
-                  <a
-                    href={n.href}
-                    class="jm-note-item"
-                    data-note-row={n.slug}
-                    data-linked-project={n.projectSlug ?? ''}
-                  >
-                    <span class="jm-note-item__main">
-                      <span class="jm-note-item__title">{n.title}</span>
-                      <span class="jm-note-item__meta">
-                        {n.tag}
-                        {showLinkedProject ? ` · ${linkedProject.title}` : ''}
+                  <li data-note-row={n.slug} data-linked-project={n.projectSlug ?? ''}>
+                    <a href={n.href} class="jm-note-item">
+                      <span class="jm-note-item__main">
+                        <span class="jm-note-item__title">{n.title}</span>
+                        <span class="jm-note-item__meta">
+                          {n.tag}
+                          {showLinkedProject ? ` · ${linkedProject.title}` : ''}
+                        </span>
                       </span>
-                    </span>
-                    <span class="jm-note-item__date jm-num">{n.date}</span>
-                  </a>
+                      <span class="jm-note-item__date jm-num">{n.date}</span>
+                    </a>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         </div>
       </section>
@@ -208,7 +201,6 @@ const clientPayload = {
     const countEl = document.getElementById('projects-count');
 
     const inspStage = document.getElementById('inspector-stage');
-    const inspCode = document.getElementById('inspector-code');
     const inspDate = document.getElementById('inspector-date');
     const inspMicro = document.getElementById('inspector-micro');
     const inspTitle = document.getElementById('inspector-title');
@@ -251,10 +243,9 @@ const clientPayload = {
       if (!item) return;
 
       if (inspStage) {
-        inspStage.className = `jm-tag ${item.stageTagClass || ''}`.trim();
+        inspStage.className = `jm-status ${item.stageStatusClass || ''}`.trim();
         inspStage.textContent = item.stageLabel;
       }
-      if (inspCode) inspCode.textContent = item.code;
       if (inspDate) inspDate.textContent = item.plantedDate;
       if (inspMicro) inspMicro.textContent = microFeedback;
       if (inspTitle) inspTitle.textContent = item.title;
@@ -387,7 +378,6 @@ const clientPayload = {
         const { createVitrineScene } = await import('../lib/vitrine-scene');
         const vitrineItems: VitrineItemInput[] = PROJECTS.map((item: any) => ({
           slug: item.slug,
-          code: item.code,
           title: item.title,
           stage: item.stage,
           artefact: item.artefact,

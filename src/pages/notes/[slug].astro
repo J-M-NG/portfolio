@@ -40,14 +40,14 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 
       <article class="jm-stack jm-stack--loose">
         <header class="jm-stack jm-stack--tight">
+          <h1 class="jm-case-study__title">{note.data.title}</h1>
           <ul class="jm-meta">
             <li>{note.data.tag}</li>
             <li class="jm-num">{note.data.date}</li>
           </ul>
-          <h1 class="jm-case-study__title">{note.data.title}</h1>
         </header>
 
-        <div class="jm-prose">
+        <div class="jm-section jm-prose">
           <Content />
         </div>
       </article>
