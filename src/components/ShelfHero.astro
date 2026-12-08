@@ -5,7 +5,6 @@ import type { ArtefactKind, ProjectStage } from '../lib/shelf';
 
 export interface ShelfProject {
   slug: string;
-  code: string;
   title: string;
   stage: ProjectStage;
   stageLabel: string;
@@ -90,8 +89,8 @@ const { projects, activeStages } = Astro.props;
     >
       <div class="jm-vitrine-inspect-card__top">
         <div class="jm-vitrine-inspect-card__badges">
-          <span id="inspector-stage" class="jm-tag"></span>
-          <span id="inspector-code" class="jm-secondary-text jm-num"></span>
+          <span id="inspector-stage" class="jm-status"></span>
+          <span class="jm-secondary-text" aria-hidden="true">·</span>
           <span id="inspector-date" class="jm-secondary-text jm-num"></span>
         </div>
         <button
@@ -172,13 +171,13 @@ const { projects, activeStages } = Astro.props;
           </button>
         ))}
       </div>
-      <span id="projects-count" class="jm-secondary-text jm-num jm-vitrine-index-count">
+      <span id="projects-count" class="jm-visually-hidden" aria-live="polite">
         {projects.length} projects
       </span>
     </div>
 
     <div id="project-index" class="jm-vitrine-index" role="list">
-      {projects.map((p, idx) => (
+      {projects.map((p) => (
         <div
           class="jm-index-row"
           data-index-row={p.slug}
@@ -191,7 +190,6 @@ const { projects, activeStages } = Astro.props;
             data-index-inspect={p.slug}
             aria-pressed="false"
           >
-            <span class="jm-index-row__num jm-num">{String(idx + 1).padStart(2, '0')}</span>
             <span class="jm-index-row__head">
               <span class="jm-index-row__title">{p.title}</span>
               <span class={`jm-status ${p.stageStatusClass}`}>{p.stageLabel}</span>

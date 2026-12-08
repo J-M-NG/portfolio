@@ -2,7 +2,7 @@
 interface Props {
   name: string;
   baseUrl: string;
-  currentPath?: 'home' | 'project' | 'note';
+  currentPath?: 'home' | 'project' | 'note' | 'other';
 }
 
 const { name, baseUrl, currentPath = 'home' } = Astro.props;
@@ -21,10 +21,18 @@ const anchorPrefix = currentPath === 'home' ? '' : prefix;
     </a>
     <nav class="jm-header__nav jm-header__nav--desktop" aria-label="Primary">
       <ul>
-        <li><a href={`${anchorPrefix}#projects`}>Projects</a></li>
+        <li>
+          <a href={`${anchorPrefix}#projects`} aria-current={currentPath === 'project' ? 'page' : undefined}>
+            Projects
+          </a>
+        </li>
         <li><a href={`${anchorPrefix}#about`}>About</a></li>
         <li><a href={`${anchorPrefix}#experience`}>Experience</a></li>
-        <li><a href={`${anchorPrefix}#notes`}>Thoughts</a></li>
+        <li>
+          <a href={`${anchorPrefix}#notes`} aria-current={currentPath === 'note' ? 'page' : undefined}>
+            Thoughts
+          </a>
+        </li>
         <li><a href={`${anchorPrefix}#contact`}>Contact</a></li>
       </ul>
     </nav>
@@ -49,10 +57,18 @@ const anchorPrefix = currentPath === 'home' ? '' : prefix;
         <summary class="jm-header__menu-btn">Menu</summary>
         <nav class="jm-header__menu-panel" aria-label="Mobile navigation">
           <ul>
-            <li><a href={`${anchorPrefix}#projects`}>Projects</a></li>
+            <li>
+              <a href={`${anchorPrefix}#projects`} aria-current={currentPath === 'project' ? 'page' : undefined}>
+                Projects
+              </a>
+            </li>
             <li><a href={`${anchorPrefix}#about`}>About</a></li>
             <li><a href={`${anchorPrefix}#experience`}>Experience</a></li>
-            <li><a href={`${anchorPrefix}#notes`}>Thoughts</a></li>
+            <li>
+              <a href={`${anchorPrefix}#notes`} aria-current={currentPath === 'note' ? 'page' : undefined}>
+                Thoughts
+              </a>
+            </li>
             <li><a href={`${anchorPrefix}#contact`}>Contact</a></li>
           </ul>
         </nav>
