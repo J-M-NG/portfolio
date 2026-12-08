@@ -1117,7 +1117,7 @@ footer[id] {
   z-index: 1;
   width: 14px;
   height: 14px;
-  border-radius: 9999px;
+  border-radius: 50%;
   border: 2px solid var(--jm-colour-border-strong);
   background-color: var(--jm-colour-background);
   margin-bottom: 0.25rem;
@@ -1167,10 +1167,8 @@ footer[id] {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--jm-space-3);
-  padding: var(--jm-space-4);
-  border: var(--jm-border-width) solid var(--jm-hairline);
-  border-radius: var(--jm-radius-sm);
-  background-color: var(--jm-glass-card);
+  padding-top: var(--jm-space-4);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
   font-size: var(--jm-font-size-sm);
 }
 

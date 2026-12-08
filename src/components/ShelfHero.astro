@@ -10,6 +10,7 @@ export interface ShelfProject {
   stage: ProjectStage;
   stageLabel: string;
   stageTagClass: string;
+  stageStatusClass: string;
   artefact: ArtefactKind;
   summary: string;
   leadTakeaway: string | null;
@@ -193,7 +194,7 @@ const { projects, activeStages } = Astro.props;
             <span class="jm-index-row__num jm-num">{String(idx + 1).padStart(2, '0')}</span>
             <span class="jm-index-row__head">
               <span class="jm-index-row__title">{p.title}</span>
-              <span class={`jm-tag ${p.stageTagClass}`}>{p.stageLabel}</span>
+              <span class={`jm-status ${p.stageStatusClass}`}>{p.stageLabel}</span>
             </span>
             <span class="jm-index-row__summary">{p.summary}</span>
           </button>
