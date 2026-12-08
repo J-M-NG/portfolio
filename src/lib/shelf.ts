@@ -6,13 +6,14 @@ export interface StageMeta {
   label: string;
   desc: string;
   tagClass: string;
+  statusClass: string;
 }
 
 export const STAGES: StageMeta[] = [
-  { id: 'idea', label: 'Idea', desc: 'Framing & early notes', tagClass: '' },
-  { id: 'prototype', label: 'Prototype', desc: 'Early working build', tagClass: 'jm-tag--warning' },
-  { id: 'mvp', label: 'MVP', desc: 'Usable core release', tagClass: 'jm-tag--info' },
-  { id: 'live', label: 'Live', desc: 'Shipped & maintained', tagClass: 'jm-tag--success' },
+  { id: 'idea', label: 'Idea', desc: 'Framing & early notes', tagClass: '', statusClass: '' },
+  { id: 'prototype', label: 'Prototype', desc: 'Early working build', tagClass: 'jm-tag--warning', statusClass: 'jm-status--warning' },
+  { id: 'mvp', label: 'MVP', desc: 'Usable core release', tagClass: 'jm-tag--info', statusClass: 'jm-status--info' },
+  { id: 'live', label: 'Live', desc: 'Shipped & maintained', tagClass: 'jm-tag--success', statusClass: 'jm-status--success' },
 ];
 
 export const STAGE_MAP: Record<ProjectStage, StageMeta> = {
